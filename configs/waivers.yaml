@@ -1,0 +1,24 @@
+# net-compliance-bot -- time-boxed waivers (accepted risk)
+#
+# A waiver turns a *failing* rule into Status.WAIVED for the devices it names,
+# until the expires date (YYYY-MM-DD, inclusive). Waived results are shown in
+# the terminal, JSON and Markdown reports, but do not count as findings, do
+# not trigger alerts and are never auto-remediated. Once expired they stop
+# suppressing anything and the finding returns.
+#
+# Every waiver needs: rule (id or glob), device (name or glob; defaults to *),
+# reason and expires. Optional: id, approved_by, platform, role.
+#
+# Example:
+#   waivers:
+#     - id: WAIVER-0001
+#       rule: CISCO-TELNET-01
+#       device: legacy-sw-*
+#       platform: cisco_ios
+#       role: access-switch
+#       reason: "Migration to SSH tracked in CHG-1042"
+#       expires: 2027-03-31
+#       approved_by: "Security Architecture"
+#
+# Keep this list empty when nothing is accepted:
+waivers: []

@@ -1,0 +1,30 @@
+[tool.ruff]
+# Keep the lint gate honest but not hostile: this is a CLI tool, not a library
+# with a public API, so a few rules that would force churn are off.
+target-version = "py310"
+line-length = 100
+exclude = [".venv", "backups", "reports"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "I",   # import sorting
+    "UP",  # pyupgrade
+    "B",   # bugbear
+    "SIM", # simplify
+    "C4",  # comprehensions
+]
+ignore = [
+    "E501",  # line length is handled by line-length above and is cosmetic
+    "B008",  # function call in default argument (argparse style)
+    "SIM108",# ternary is not always clearer than if/else
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Test files deliberately re-import and shadow to build fixtures.
+"tests/*" = ["B011", "SIM117", "E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

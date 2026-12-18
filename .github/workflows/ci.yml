@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install ruff
+        # Pinned: a new ruff release must not turn a green build red.
+        run: python -m pip install --upgrade pip "ruff==0.17.8"
+
+      - name: ruff check
+        run: ruff check .
+
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Unit tests
+        run: python -m pytest tests -q
+
+      - name: Collector verification (mocked SSH, no network)
+        run: python tests/test_live_mock.py
+
+      - name: Drive the CLI with a fake transport
+        run: python tests/drive_live_cli.py
+
+  audit:
+    name: Offline audit gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Audit the bundled samples
+        # samples/ intentionally contains one non-compliant device, so exit 1
+        # (findings) is the expected result here. Exit 2 means the tool itself
+        # broke -- bad rules, bad config parsing, a crash -- and must fail CI.
+        run: |
+          set +e
+          python -m src.main --offline samples/ --report --sarif reports/audit.sarif --no-diff --no-color
+          status=$?
+          set -e
+          echo "net-compliance-bot exit code: $status"
+          if [ "$status" -eq 2 ]; then
+            echo "::error::Audit failed to run (exit 2) -- rules or configs are broken"
+            exit 1
+          fi
+          if [ "$status" -ne 1 ]; then
+            echo "::error::Expected exit 1 from the non-compliant sample, got $status"
+            exit 1
+          fi
+          echo "Audit behaved as expected: findings reported, tool healthy."
+          python -c "import json; d = json.load(open('reports/audit.sarif', encoding='utf-8')); assert d['version'] == '2.1.0' and d['runs'][0]['results']; print('SARIF validated:', len(d['runs'][0]['results']), 'result(s)')"
+
+      - name: Upload the audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-report
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14

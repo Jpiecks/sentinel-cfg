@@ -1,0 +1,30 @@
+# net-compliance-bot -- per-host rule overrides
+#
+# An override changes parameters of one rule for devices whose name matches a
+# glob. The rule id never changes, so waivers and reports still refer to the
+# same rule. Existing selectors (platform/role) stay on the rule itself.
+#
+# Every override needs: rule (id or glob). Optional: id, device (default *),
+# enabled (false = SKIP on those devices), severity, type, pattern, expects,
+# scope, require_block, remediation. Overrides apply in file order; later
+# overrides win for the fields they set.
+#
+# Example:
+#   overrides:
+#     - id: OV-0001
+#       rule: CISCO-NTP-01
+#       device: legacy-branch-*
+#       pattern: '^\s*ntp\s+server\s+(?!127\.127\.1\.1\b)\S+'
+#       expects: 'ntp server <ip>'
+#       remediation:
+#         - configure terminal
+#         - ntp server 192.0.2.10
+#         - end
+#         - write memory
+#     - id: OV-0002
+#       rule: CISCO-PWD-ENCRYPT-01
+#       device: core-rtr-01
+#       enabled: false
+#
+# Keep this list empty when no per-host deviations are needed:
+overrides: []

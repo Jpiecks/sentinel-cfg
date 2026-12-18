@@ -1,0 +1,137 @@
+# net-compliance-bot -- security compliance rules
+#
+# Schema per rule:
+#   id          : stable identifier used in reports and CI gates
+#   name        : short human label shown in the terminal table
+#   description : what the rule protects against / why it exists
+#   severity    : HIGH | MEDIUM | LOW
+#   type        : must_contain (config must match) | must_not_contain (config must not match)
+#   pattern     : Python regex, evaluated against the raw running-config (re.MULTILINE)
+#   remediation : ordered CLI commands that fix the finding
+#   scope       : optional. A regex matching block headers (e.g. '^line vty').
+#                 The rule is then evaluated inside each matching block, so
+#                 "transport input telnet" only counts on a vty line. The
+#                 special value "global" means top-level lines (indent 0) only.
+#   require_block : optional. With scope, a missing block is a FAIL instead of
+#                 "not applicable". Use it when the block itself is mandatory.
+#   platform    : optional. Device platform glob(s) this rule applies to
+#                 (comma-separated or a list, e.g. 'cisco_ios' or
+#                 'cisco_ios, cisco_xe'). Omit or use '*' for all platforms.
+#   role        : optional. Device role glob(s), e.g. 'access-*'. Omit for all.
+#   exclude     : optional. Platform/role glob(s) the rule never applies to.
+#
+# A narrowed selector needs a known platform/role. Devices where neither is
+# known (offline samples without --inventory) skip the rule visibly as SKIP;
+# it is never counted as a pass or a finding. The rule-level 'platform' below
+# is ruleset metadata (where this file's rules were authored); selectors are
+# per rule.
+
+# Patterns are intentionally anchored to line starts so that commented-out or
+# banner text does not accidentally satisfy a rule.
+
+version: 1
+platform: cisco_ios
+
+rules:
+  - id: CISCO-TELNET-01
+    name: Telnet disabled
+    description: >-
+      VTY lines must never accept telnet, because credentials and configuration
+      would cross the wire in cleartext. Only SSH may be enabled on vty lines.
+    severity: HIGH
+    type: must_not_contain
+    pattern: '^\s*transport\s+input\s+[^\n]*\btelnet\b'
+    scope: '^line\s+vty'
+    require_block: true
+    expects: 'transport input ssh (no telnet)'
+    remediation:
+      - configure terminal
+      - line vty 0 15
+      - transport input ssh
+      - end
+      - write memory
+
+  - id: CISCO-NTP-01
+    name: NTP server configured
+    description: >-
+      At least one trusted NTP server must be configured so that log timestamps
+      and certificate validity windows are accurate and forensically useful.
+    severity: HIGH
+    type: must_contain
+    pattern: '^\s*ntp\s+server\s+(?!127\.127\.1\.1\b)\S+'
+    scope: global
+    expects: 'ntp server <ip>'
+    remediation:
+      - configure terminal
+      - ntp server 192.0.2.10 prefer
+      - ntp server 192.0.2.11
+      - end
+      - write memory
+
+  - id: CISCO-ENABLE-SECRET-01
+    name: Enable secret set
+    description: >-
+      Privileged EXEC must be protected by "enable secret", which is stored as a
+      hash. The legacy "enable password" is stored in cleartext and is not enough.
+    severity: HIGH
+    type: must_contain
+    pattern: '^\s*enable\s+secret\s+(?:[0-9]+\s+)?\S+'
+    scope: global
+    expects: "enable secret <hash>"
+    remediation:
+      - configure terminal
+      - enable secret 9 <TYPE9_HASH>
+      - no enable password
+      - end
+      - write memory
+
+  - id: CISCO-SSH-V2-01
+    name: SSH version 2 only
+    description: >-
+      SSHv1 has structural weaknesses (weak MACs, no proper key exchange) and must
+      not be offered. The device must be pinned to SSH protocol version 2.
+    severity: HIGH
+    type: must_contain
+    pattern: '^\s*ip\s+ssh\s+version\s+2\s*$'
+    scope: global
+    expects: 'ip ssh version 2'
+    remediation:
+      - configure terminal
+      - ip ssh version 2
+      - end
+      - write memory
+
+  - id: CISCO-PWD-ENCRYPT-01
+    name: Password encryption service enabled
+    description: >-
+      "service password-encryption" prevents cleartext line, username and console
+      passwords from being readable in the running-config and in backups.
+    severity: MEDIUM
+    type: must_contain
+    pattern: '^\s*service\s+password-encryption\s*$'
+    scope: global
+    expects: 'service password-encryption'
+    remediation:
+      - configure terminal
+      - service password-encryption
+      - end
+      - write memory
+
+  - id: CISCO-XR-TELNET-01
+    name: Telnet server disabled (IOS XR)
+    description: >-
+      IOS XR exposes a built-in telnet server unless every IPv4 telnet session is
+      capped at zero. Setting max-servers to 0 leaves SSH as the only remote
+      access path. This rule targets cisco_xr devices only, so it is skipped on
+      IOS/EOS/Aruba rather than producing a false finding.
+    severity: HIGH
+    type: must_contain
+    pattern: '^\s*telnet\s+ipv4\s+server\s+max-servers\s+0\s*$'
+    scope: global
+    platform: cisco_xr
+    expects: 'telnet ipv4 server max-servers 0'
+    remediation:
+      - configure
+      - telnet ipv4 server max-servers 0
+      - commit
+      - end

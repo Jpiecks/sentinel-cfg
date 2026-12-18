@@ -1,0 +1,30 @@
+# --- secrets ---
+.env
+*.env
+!.env.example
+
+# --- collected artifacts ---
+backups/*.cfg
+backups/*.conf
+backups/*.txt
+!backups/.gitkeep
+reports/*
+!reports/.gitkeep
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- editors / os ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

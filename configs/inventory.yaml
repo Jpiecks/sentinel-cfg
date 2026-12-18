@@ -1,0 +1,29 @@
+# net-compliance-bot -- device inventory
+#
+# Offline mode ignores this file: it audits every *.cfg in the sample directory.
+# The schema below is the agreed contract for Step 2 (live SSH collection), so
+# keep field names stable when adding devices.
+#
+# Secrets are never stored here. Credentials are read from the environment
+# (see .env.example) and referenced by profile name.
+
+defaults:
+  platform: cisco_ios
+  port: 22
+  timeout: 30
+  credential_profile: default
+
+devices:
+  - name: core-rtr-01
+    host: 192.0.2.1
+    role: core-router
+    site: dc1
+    platform: cisco_ios
+    credential_profile: default
+
+  - name: access-sw-01
+    host: 192.0.2.21
+    role: access-switch
+    site: dc1
+    platform: cisco_ios
+    credential_profile: default
