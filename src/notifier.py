@@ -1,22 +1,26 @@
-"""Discord alerting for net-compliance-bot.
+"""Discord and Telegram alerting for sentinel-cfg.
 
 Alerts fire only when a device fails at least one HIGH severity rule, which is
 the same bar as the default ``--fail-on HIGH`` gate. Everything else (medium and
 low findings) stays in the report so the channel is not filled with noise.
 
-Configuration is a single environment variable, read from ``.env``::
+Configuration is environment-driven, read from ``.env``::
 
     DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/<id>/<token>
+    TELEGRAM_BOT_TOKEN=<bot-token>
+    TELEGRAM_CHAT_ID=<chat-id>
 
-A missing or blank variable is not an error: :meth:`Notifier.deliver` returns a
-``SKIPPED`` outcome and the audit exits normally. Network/HTTP problems are also
-reported as ``FAILED`` rather than raised, because alerting must never turn a
-successful audit into a crash.
+Each channel is optional; if both Discord and Telegram are configured, both are
+notified. A missing or blank variable is not an error: :meth:`Notifier.deliver`
+returns a ``SKIPPED`` outcome and the audit exits normally. Network/HTTP problems
+are reported as ``FAILED`` rather than raised, because alerting must never turn
+a successful audit into a crash.
 """
 
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -27,8 +31,18 @@ from .checker import AuditSummary, DeviceReport, Severity
 from .collector import CollectionFailure
 from .drift import DriftReport
 
-#: Environment variable holding the webhook URL.
+#: Environment variables holding alert credentials.
 ENV_WEBHOOK = "DISCORD_WEBHOOK_URL"
+ENV_TELEGRAM_TOKEN = "TELEGRAM_BOT_TOKEN"
+ENV_TELEGRAM_CHAT_ID = "TELEGRAM_CHAT_ID"
+
+#: Telegram message text limit (characters).
+MAX_TELEGRAM_TEXT = 4096
+
+#: Telegram bot tokens look like "123456789:AAH..." and chat ids are numeric
+#: (negative for groups/supergroups) or an @channel username.
+_TELEGRAM_TOKEN_RE = re.compile(r"^\d+:[A-Za-z0-9_-]{20,}$")
+_TELEGRAM_CHAT_RE = re.compile(r"^(?:-?\d+|@[A-Za-z][A-Za-z0-9_]{4,})$")
 
 #: Discord's hard limits (exceeding them rejects the whole message).
 MAX_EMBEDS = 10
@@ -65,6 +79,7 @@ class NotificationResult:
     status: Delivery
     reason: str = ""
     devices: tuple[str, ...] = ()
+    channels: tuple[str, ...] = ()
 
     @property
     def sent(self) -> bool:
@@ -72,7 +87,8 @@ class NotificationResult:
 
     def __str__(self) -> str:
         if self.status is Delivery.SENT:
-            return f"alert sent to Discord ({len(self.devices)} device(s))"
+            named = " and ".join(self.channels) or "Discord"
+            return f"alert sent to {named} ({len(self.devices)} device(s))"
         return f"alert {self.status.value.lower()}: {self.reason}"
 
 
@@ -122,37 +138,80 @@ def devices_with_high_findings(summary: AuditSummary) -> tuple[str, ...]:
 
 
 class Notifier:
-    """Builds and delivers Discord webhook alerts."""
+    """Builds and delivers Discord webhook and Telegram bot alerts."""
 
     def __init__(
         self,
         webhook_url: str | None = None,
         *,
         timeout: float = 10.0,
-        username: str = "net-compliance-bot",
+        username: str = "sentinel-cfg",
+        telegram_token: str | None = None,
+        telegram_chat_id: str | None = None,
     ) -> None:
         self._webhook_url = webhook_url if webhook_url is not None else os.getenv(ENV_WEBHOOK)
+        self._telegram_token = (
+            telegram_token if telegram_token is not None else os.getenv(ENV_TELEGRAM_TOKEN)
+        )
+        self._telegram_chat_id = (
+            telegram_chat_id if telegram_chat_id is not None else os.getenv(ENV_TELEGRAM_CHAT_ID)
+        )
         self.timeout = timeout
         self.username = username
         #: Injected for tests: defaults to ``requests.post`` on first send.
         self.post = None
 
     # -- configuration ----------------------------------------------------- #
+    def _discord_url(self) -> str:
+        return (self._webhook_url or "").strip()
+
+    def _telegram_token_value(self) -> str:
+        return (self._telegram_token or "").strip()
+
+    def _telegram_chat_value(self) -> str:
+        return (self._telegram_chat_id or "").strip()
+
+    @property
+    def discord_configured(self) -> bool:
+        return self._discord_url().startswith(
+            ("https://discord.com/api/webhooks/", "https://discordapp.com/api/webhooks/")
+        )
+
+    def _telegram_problem(self) -> str:
+        token = self._telegram_token_value()
+        chat = self._telegram_chat_value()
+        if not token and not chat:
+            return f"{ENV_TELEGRAM_TOKEN} / {ENV_TELEGRAM_CHAT_ID} are not set"
+        if not token:
+            return f"{ENV_TELEGRAM_TOKEN} is not set"
+        if not _TELEGRAM_TOKEN_RE.fullmatch(token):
+            return f"{ENV_TELEGRAM_TOKEN} is not a valid Telegram bot token"
+        if not chat:
+            return f"{ENV_TELEGRAM_CHAT_ID} is not set"
+        if not _TELEGRAM_CHAT_RE.fullmatch(chat):
+            return f"{ENV_TELEGRAM_CHAT_ID} is not a valid Telegram chat id"
+        return ""
+
+    @property
+    def telegram_configured(self) -> bool:
+        return not self._telegram_problem()
+
     @property
     def configured(self) -> bool:
-        url = (self._webhook_url or "").strip()
-        return url.startswith(("https://discord.com/api/webhooks/", "https://discordapp.com/api/webhooks/"))
+        return self.discord_configured or self.telegram_configured
 
     @property
     def skip_reason(self) -> str:
-        raw = (self._webhook_url or "").strip()
-        if not raw:
-            return f"{ENV_WEBHOOK} is not set"
-        if not self.configured:
+        if self.configured:
+            return ""
+        raw = self._discord_url()
+        if raw and not self.discord_configured:
             return f"{ENV_WEBHOOK} is not a Discord webhook URL"
-        return ""
+        discord_problem = f"{ENV_WEBHOOK} is not set" if not raw else ""
+        telegram_problem = self._telegram_problem()
+        return f"{discord_problem}; {telegram_problem}" if discord_problem else telegram_problem
 
-    def __repr__(self) -> str:  # never leak the token
+    def __repr__(self) -> str:  # never leak tokens
         state = "configured" if self.configured else "unconfigured"
         return f"Notifier({state}, timeout={self.timeout})"
 
@@ -222,6 +281,80 @@ class Notifier:
             payload["allowed_mentions"] = {"parse": []}
         return payload
 
+    def build_telegram_payload(
+        self,
+        summary: AuditSummary,
+        *,
+        failures: Sequence[CollectionFailure] = (),
+        drift: DriftReport | None = None,
+        mode: str = "offline",
+        now: datetime | None = None,
+    ) -> dict[str, Any]:
+        """Telegram sendMessage body: compact plain text, capped to 4096 chars."""
+        when = now or datetime.now()
+        findings = high_severity_findings(summary)
+        affected = tuple(dict.fromkeys(f.device for f in findings))
+        by_device: dict[str, list[HighSeverityFinding]] = {}
+        for finding in findings:
+            by_device.setdefault(finding.device, []).append(finding)
+
+        lines: list[str] = []
+        if affected:
+            lines.append(
+                f"sentinel-cfg: {len(findings)} HIGH finding(s) across "
+                f"{len(affected)} device(s)"
+            )
+            lines.append(
+                f"Score {summary.score}% | {summary.passed}/{summary.total} rules passed | "
+                f"{mode} audit | {when.strftime('%Y-%m-%d %H:%M:%S')}"
+            )
+            for device, items in by_device.items():
+                lines.append("")
+                lines.append(f"[{device}] {len(items)} HIGH finding(s)")
+                for finding in items[:MAX_FIELDS]:
+                    lines.append(
+                        f"- {finding.rule_name} ({finding.rule_id}): {finding.details}"
+                    )
+                    if finding.evidence:
+                        lines.append(
+                            "  evidence: " + "; ".join(finding.evidence[:3])
+                        )
+                    if finding.auto_fixable:
+                        lines.append("  fix: " + "; ".join(finding.remediation))
+                    else:
+                        lines.append("  fix: manual (contains a placeholder)")
+        else:
+            lines.append(
+                f"sentinel-cfg: all {summary.devices} audited device(s) passed the "
+                f"HIGH severity rules ({summary.score}%)."
+            )
+
+        if failures:
+            lines.append("")
+            for failure in failures[:10]:
+                lines.append(
+                    f"[unreachable] {failure.device}: {failure.stage.upper()} - "
+                    f"{failure.message}"
+                )
+            if len(failures) > 10:
+                lines.append(f"...and {len(failures) - 10} more")
+        if drift is not None and drift.drifted:
+            lines.append("")
+            lines.append(
+                f"Config drift on {len(drift.drifted)} device(s): "
+                f"+{drift.total_added} / -{drift.total_removed} lines"
+            )
+            for item in drift.drifted[:10]:
+                lines.append(
+                    f"- {item.device}: +{item.added_count} / -{item.removed_count} "
+                    f"since {item.previous_stamp}"
+                )
+        return {
+            "chat_id": self._telegram_chat_value(),
+            "text": _clip("\n".join(lines), MAX_TELEGRAM_TEXT),
+            "disable_web_page_preview": True,
+        }
+
     # -- delivery ---------------------------------------------------------- #
     def deliver(
         self,
@@ -233,7 +366,7 @@ class Notifier:
         mode: str = "offline",
         now: datetime | None = None,
     ) -> NotificationResult:
-        """Send an alert when a HIGH finding exists; skip cleanly otherwise."""
+        """Send configured channel alerts; skip cleanly when nothing applies."""
         affected = devices_with_high_findings(summary)
         if not affected:
             return NotificationResult(
@@ -242,19 +375,38 @@ class Notifier:
         if not self.configured:
             return NotificationResult(Delivery.SKIPPED, self.skip_reason, devices=affected)
 
-        payload = self.build_payload(
-            summary, failures=failures, drift=drift, fail_on=fail_on, mode=mode, now=now
-        )
-        try:
-            self._post(payload)
-        except Exception as exc:  # noqa: BLE001 - alerting never breaks the audit
-            return NotificationResult(
-                Delivery.FAILED, self._scrub(str(exc) or type(exc).__name__), devices=affected
+        sent: list[str] = []
+        errors: list[str] = []
+        if self.discord_configured:
+            payload = self.build_payload(
+                summary, failures=failures, drift=drift, fail_on=fail_on, mode=mode, now=now
             )
-        return NotificationResult(Delivery.SENT, devices=affected)
+            try:
+                self._post(self._discord_url(), payload)
+            except Exception as exc:  # noqa: BLE001 - alerting never breaks the audit
+                errors.append(f"Discord: {self._scrub(str(exc) or type(exc).__name__)}")
+            else:
+                sent.append("Discord")
+        if self.telegram_configured:
+            payload = self.build_telegram_payload(
+                summary, failures=failures, drift=drift, mode=mode, now=now
+            )
+            url = f"https://api.telegram.org/bot{self._telegram_token_value()}/sendMessage"
+            try:
+                self._post(url, payload)
+            except Exception as exc:  # noqa: BLE001 - alerting never breaks the audit
+                errors.append(f"Telegram: {self._scrub(str(exc) or type(exc).__name__)}")
+            else:
+                sent.append("Telegram")
 
-    def _post(self, payload: dict[str, Any]) -> None:
-        url = (self._webhook_url or "").strip()
+        if errors:
+            detail = "; ".join(errors)
+            if sent:
+                detail += f" (delivered to {', '.join(sent)})"
+            return NotificationResult(Delivery.FAILED, detail, devices=affected)
+        return NotificationResult(Delivery.SENT, devices=affected, channels=tuple(sent))
+
+    def _post(self, url: str, payload: dict[str, Any]) -> None:
         if self.post is not None:
             self.post(url, payload, self.timeout)
             return
@@ -262,25 +414,30 @@ class Notifier:
 
         response = requests.post(url, json=payload, timeout=self.timeout)
         if response.status_code >= 400:
-            # Discord answers with JSON like {"message": "...", "code": 50035}
+            service = "Telegram" if "api.telegram.org" in url else "Discord"
+            # Discord answers with JSON like {"message": "...", "code": 50035};
+            # Telegram answers {"ok": false, "description": "..."}.
             detail = ""
             try:
                 body = response.json()
-                detail = body.get("message") or ""
+                detail = body.get("message") or body.get("description") or ""
                 if body.get("code"):
                     detail += f" (code {body['code']})"
             except ValueError:
                 detail = (response.text or "")[:200]
-            raise RuntimeError(f"Discord returned HTTP {response.status_code}: {detail}".strip())
+            raise RuntimeError(f"{service} returned HTTP {response.status_code}: {detail}".strip())
 
     def _scrub(self, message: str) -> str:
-        """Keep the webhook token out of any error we print."""
-        url = (self._webhook_url or "").strip()
+        """Keep webhook URLs and bot tokens out of any error we print."""
+        url = self._discord_url()
         if url:
             message = message.replace(url, "<webhook>")
             token = url.rsplit("/", 1)[-1]
             if len(token) >= 8:
                 message = message.replace(token, "<token>")
+        telegram_token = self._telegram_token_value()
+        if telegram_token:
+            message = message.replace(telegram_token, "<token>")
         return message
 
 

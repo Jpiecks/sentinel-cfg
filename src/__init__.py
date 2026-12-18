@@ -1,8 +1,8 @@
-"""net-compliance-bot -- audit network configs against YAML compliance rules."""
+"""sentinel-cfg -- audit network configs against YAML compliance rules."""
 
 from __future__ import annotations
 
-__version__ = "0.6.0"
+__version__ = "1.0.0"
 
 from .checker import (  # noqa: F401
     AuditSummary,

@@ -1,3 +1,65 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sentinel-cfg"
+version = "1.0.0"
+description = "Audit network device configs against YAML compliance rules, report drift, alert, and safely remediate."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "sentinel-cfg contributors" }]
+keywords = [
+    "network-automation",
+    "netdevops",
+    "compliance",
+    "configuration-audit",
+    "cisco",
+    "ios-xr",
+    "arista-eos",
+    "security",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: System :: Networking",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = [
+    "pyyaml>=6.0.2",
+    "rich>=13.9.4",
+    "netmiko>=4.8.0",
+    "python-dotenv>=1.0.1",
+    "requests>=2.32.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.4",
+    "ruff>=0.17.8",
+]
+
+[project.scripts]
+sentinel-cfg = "src.main:main"
+
+[project.urls]
+Homepage = "https://github.com/Jpiecks/sentinel-cfg"
+Repository = "https://github.com/Jpiecks/sentinel-cfg"
+Issues = "https://github.com/Jpiecks/sentinel-cfg/issues"
+
+[tool.setuptools]
+packages = ["src"]
+
 [tool.ruff]
 # Keep the lint gate honest but not hostile: this is a CLI tool, not a library
 # with a public API, so a few rules that would force churn are off.

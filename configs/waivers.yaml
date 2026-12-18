@@ -1,4 +1,4 @@
-# net-compliance-bot -- time-boxed waivers (accepted risk)
+# sentinel-cfg -- time-boxed waivers (accepted risk)
 #
 # A waiver turns a *failing* rule into Status.WAIVED for the devices it names,
 # until the expires date (YYYY-MM-DD, inclusive). Waived results are shown in

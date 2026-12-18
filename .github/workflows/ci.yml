@@ -61,7 +61,15 @@ jobs:
         run: python tests/test_live_mock.py
 
       - name: Drive the CLI with a fake transport
-        run: python tests/drive_live_cli.py
+        # The fake inventory intentionally includes a non-compliant device, so
+        # exit 1 (findings reported) is expected. Exit 2 means a tool error.
+        run: |
+          set +e
+          python tests/drive_live_cli.py
+          status=$?
+          set -e
+          echo "drive_live_cli exit code: $status"
+          test "$status" -eq 1
 
   audit:
     name: Offline audit gate
@@ -80,6 +88,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Version check
+        run: python -m src.main --version
+
       - name: Audit the bundled samples
         # samples/ intentionally contains one non-compliant device, so exit 1
         # (findings) is the expected result here. Exit 2 means the tool itself
@@ -89,7 +100,7 @@ jobs:
           python -m src.main --offline samples/ --report --sarif reports/audit.sarif --no-diff --no-color
           status=$?
           set -e
-          echo "net-compliance-bot exit code: $status"
+          echo "sentinel-cfg exit code: $status"
           if [ "$status" -eq 2 ]; then
             echo "::error::Audit failed to run (exit 2) -- rules or configs are broken"
             exit 1
@@ -105,7 +116,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: compliance-report
+          name: sentinel-cfg-report
           path: reports/
           if-no-files-found: warn
           retention-days: 14

@@ -1,7 +1,7 @@
-"""Rule loading and configuration evaluation for net-compliance-bot.
+"""Rule loading and configuration evaluation for sentinel-cfg.
 
 This module is deliberately transport-agnostic: it takes raw running-config
-text (from disk today, from Netmiko/Napalm later) and returns typed results.
+text (from offline files or live SSH collection) and returns typed results.
 It never opens a network connection.
 
 A rule may name a ``scope`` so it is evaluated inside a configuration block

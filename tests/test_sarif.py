@@ -76,7 +76,7 @@ def test_sarif_document_has_required_top_level_shape() -> None:
 
     run = doc["runs"][0]
     driver = run["tool"]["driver"]
-    assert driver["name"] == "net-compliance-bot"
+    assert driver["name"] == "sentinel-cfg"
     assert driver["version"]
     assert isinstance(driver["rules"], list)
     assert isinstance(run["results"], list)

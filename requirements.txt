@@ -1,18 +1,14 @@
-# net-compliance-bot -- Step 1 (offline mode) uses pyyaml + rich.
+# sentinel-cfg runtime + test dependencies
 pyyaml>=6.0.2
 rich>=13.9.4
 
-# --- Step 2: live collection (installed, not yet used) ---
+# Live collection / remediation over SSH
 # Keep netmiko >= 4.6: earlier releases import telnetlib, which was removed
 # from the stdlib in Python 3.13+, so the import fails on modern Pythons.
 netmiko>=4.8.0
-napalm>=5.2.0
-
 python-dotenv>=1.0.1
 requests>=2.32.3
 
-# Optional: test tooling.
+# Test and lint tooling
 pytest>=8.3.4
 ruff>=0.17.8
-
-# Tip: pin exact versions for reproducible CI, e.g. `pip freeze > requirements.lock`.

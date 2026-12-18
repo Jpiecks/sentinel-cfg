@@ -1,4 +1,4 @@
-"""Entry point for net-compliance-bot.
+"""Entry point for sentinel-cfg.
 
 Two ways to get configs:
 
@@ -32,6 +32,7 @@ from rich.text import Text
 
 if __package__ in (None, ""):  # allow `python src/main.py` as well as `-m src.main`
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from src import __version__  # type: ignore
     from src.checker import (  # type: ignore
         DEFAULT_RULES_PATH,
         AuditSummary,
@@ -68,6 +69,7 @@ if __package__ in (None, ""):  # allow `python src/main.py` as well as `-m src.m
     from src.reporter import DEFAULT_REPORT_DIR, Reporter, ReportPaths  # type: ignore
     from src.waivers import DEFAULT_WAIVERS_PATH, WaiverError, WaiverSet  # type: ignore
 else:
+    from . import __version__
     from .checker import (
         DEFAULT_RULES_PATH,
         AuditSummary,
@@ -150,7 +152,7 @@ SEVERITY_STYLE: dict[Severity, str] = {
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="net-compliance-bot",
+        prog="sentinel-cfg",
         description="Audit network device running-configs against YAML security compliance rules.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
@@ -163,6 +165,11 @@ def build_parser() -> argparse.ArgumentParser:
             "  python -m src.main --live --fix --dry-run      # preview the fix\n"
             "  python -m src.main --live --fix                # push it\n"
         ),
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument(
@@ -268,8 +275,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--notify",
         action="store_true",
         help=(
-            "send a Discord alert when a device fails a HIGH severity rule "
-            "(webhook from DISCORD_WEBHOOK_URL)"
+            "send Discord and/or Telegram alerts when a device fails a HIGH "
+            "severity rule (DISCORD_WEBHOOK_URL, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)"
         ),
     )
     parser.add_argument(
@@ -918,7 +925,7 @@ def render(
 ) -> None:
     console.print()
     console.rule(
-        f"[bold]net-compliance-bot[/bold] {GLYPHS['dot']} {mode}",
+        f"[bold]sentinel-cfg[/bold] {GLYPHS['dot']} {mode}",
         style="bright_black",
     )
     if waivers is not None:

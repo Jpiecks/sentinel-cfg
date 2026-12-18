@@ -1,4 +1,4 @@
-"""Safe auto-remediation for net-compliance-bot.
+"""Safe auto-remediation for sentinel-cfg.
 
 Pushes the ``remediation:`` block of a failed rule back to the device with
 Netmiko's ``send_config_set()``.

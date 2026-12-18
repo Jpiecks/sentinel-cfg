@@ -1,8 +1,8 @@
-# net-compliance-bot -- device inventory
+# sentinel-cfg -- device inventory
 #
-# Offline mode ignores this file: it audits every *.cfg in the sample directory.
-# The schema below is the agreed contract for Step 2 (live SSH collection), so
-# keep field names stable when adding devices.
+# Offline mode uses this file only when --inventory is passed (to attach each
+# device's platform/role by filename). Live mode always reads it to pick hosts.
+# Keep field names stable when adding devices.
 #
 # Secrets are never stored here. Credentials are read from the environment
 # (see .env.example) and referenced by profile name.

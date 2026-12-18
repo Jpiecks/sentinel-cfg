@@ -1,9 +1,9 @@
-"""Configuration sources for net-compliance-bot.
+"""Configuration sources for sentinel-cfg.
 
 Two collectors implement the same protocol:
 
 * :class:`OfflineCollector` reads mock/last-known running-configs from disk.
-* :class:`LiveCollector` gathers them over SSH with Netmiko (Step 2).
+* :class:`LiveCollector` gathers them over SSH with Netmiko.
 
 Both return :class:`ConfigSource` objects, so the checker and reporter are
 unaware of where a config came from.
@@ -40,7 +40,7 @@ DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
 CONFIG_SUFFIXES: tuple[str, ...] = (".cfg", ".conf", ".txt")
 
 #: Marker appended to the privilege prompt so we can detect enable mode.
-ENABLE_VERIFICATION = "net-compliance-bot-enable-check"
+ENABLE_VERIFICATION = "sentinel-cfg-enable-check"
 
 #: Netmiko device_type -> (config command, privilege prompt regex).
 #: Netmiko derives its CLI behaviour (paging, enable mode, prompt detection)
@@ -226,8 +226,8 @@ def discover_configs(directory: str | Path, suffixes: Sequence[str] = CONFIG_SUF
 class OfflineCollector:
     """Reads mock/last-known running-configs from a local directory.
 
-    This is the only collector wired up in Step 1. It exists so the whole
-    pipeline (collect -> check -> render) can be exercised without a lab.
+    This is the offline demo path. It exercises the whole pipeline
+    (collect -> check -> render) without a lab or network access.
     """
 
     directory: Path

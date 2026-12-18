@@ -3,10 +3,8 @@
 *.env
 !.env.example
 
-# --- collected artifacts ---
-backups/*.cfg
-backups/*.conf
-backups/*.txt
+# --- collected artifacts (never commit configs, reports or backups) ---
+backups/*
 !backups/.gitkeep
 reports/*
 !reports/.gitkeep
@@ -17,10 +15,17 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
+env/
 .python-version
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+build/
+dist/
 
 # --- editors / os ---
 .vscode/

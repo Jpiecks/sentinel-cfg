@@ -1,4 +1,4 @@
-"""Tests for report export, drift detection and Discord alerting.
+"""Tests for report export, drift detection and Discord/Telegram alerting.
 
 Run:  .venv\\Scripts\\python.exe -m pytest tests -q
 No network access and no real webhook are needed.
@@ -288,3 +288,115 @@ def test_payload_respects_discord_limits(summary: AuditSummary) -> None:
         assert len(embed["title"]) <= 256
         assert len(embed["description"]) <= 4096
         assert len(embed.get("fields", [])) <= 25
+
+
+# --------------------------------------------------------------------------- #
+# Telegram alerting
+# --------------------------------------------------------------------------- #
+TG_TOKEN = "123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw"
+TG_CHAT = "-1001234567890"
+
+
+def test_telegram_sent_when_configured(summary: AuditSummary) -> None:
+    notifier = Notifier(telegram_token=TG_TOKEN, telegram_chat_id=TG_CHAT)
+    fake = FakePost()
+    notifier.post = fake
+
+    result = notifier.deliver(summary)
+
+    assert notifier.configured is True
+    assert notifier.telegram_configured is True
+    assert notifier.discord_configured is False
+    assert result.status is Delivery.SENT
+    assert result.channels == ("Telegram",)
+    assert result.devices == ("core-rtr-01",)
+    assert str(result) == "alert sent to Telegram (1 device(s))"
+    assert len(fake.calls) == 1
+    url, payload, _ = fake.calls[0]
+    assert url == f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage"
+    assert payload["chat_id"] == TG_CHAT
+    assert payload["disable_web_page_preview"] is True
+    assert "4 HIGH finding(s)" in payload["text"]
+    assert "core-rtr-01" in payload["text"]
+    assert "CISCO-TELNET-01" in payload["text"]
+    assert len(payload["text"]) <= 4096
+
+
+def test_discord_and_telegram_both_receive_the_alert(summary: AuditSummary) -> None:
+    notifier = Notifier(
+        WEBHOOK, telegram_token=TG_TOKEN, telegram_chat_id=TG_CHAT
+    )
+    fake = FakePost()
+    notifier.post = fake
+
+    result = notifier.deliver(summary)
+
+    assert result.status is Delivery.SENT
+    assert result.channels == ("Discord", "Telegram")
+    assert "Discord and Telegram" in str(result)
+    urls = [call[0] for call in fake.calls]
+    assert urls[0] == WEBHOOK
+    assert urls[1].startswith("https://api.telegram.org/bot")
+
+
+def test_telegram_skips_cleanly_when_not_configured(summary: AuditSummary) -> None:
+    notifier = Notifier(webhook_url="", telegram_token="", telegram_chat_id="")
+    result = notifier.deliver(summary)
+
+    assert result.status is Delivery.SKIPPED
+    assert "TELEGRAM_BOT_TOKEN" in result.reason
+    assert "DISCORD_WEBHOOK_URL" in result.reason
+
+
+def test_telegram_rejects_invalid_token_or_chat(summary: AuditSummary) -> None:
+    bad_token = Notifier(webhook_url="", telegram_token="not-a-token", telegram_chat_id=TG_CHAT)
+    result = bad_token.deliver(summary)
+    assert result.status is Delivery.SKIPPED
+    assert "not a valid Telegram bot token" in result.reason
+
+    bad_chat = Notifier(webhook_url="", telegram_token=TG_TOKEN, telegram_chat_id="bad chat")
+    result = bad_chat.deliver(summary)
+    assert result.status is Delivery.SKIPPED
+    assert "not a valid Telegram chat id" in result.reason
+
+
+def test_telegram_skips_with_only_token_or_only_chat(summary: AuditSummary) -> None:
+    token_only = Notifier(webhook_url="", telegram_token=TG_TOKEN, telegram_chat_id="")
+    assert "TELEGRAM_CHAT_ID is not set" in token_only.deliver(summary).reason
+
+    chat_only = Notifier(webhook_url="", telegram_token="", telegram_chat_id=TG_CHAT)
+    assert "TELEGRAM_BOT_TOKEN is not set" in chat_only.deliver(summary).reason
+
+
+def test_telegram_failure_never_raises_and_hides_token(summary: AuditSummary) -> None:
+    notifier = Notifier(telegram_token=TG_TOKEN, telegram_chat_id=TG_CHAT)
+
+    def broken(url, payload, timeout):
+        raise RuntimeError(f"boom {url}")
+
+    notifier.post = broken
+    result = notifier.deliver(summary)
+
+    assert result.status is Delivery.FAILED
+    assert "Telegram" in result.reason
+    assert "boom" in result.reason
+    assert TG_TOKEN not in result.reason
+    assert "<token>" in result.reason
+
+
+def test_telegram_repr_hides_token() -> None:
+    notifier = Notifier(telegram_token=TG_TOKEN, telegram_chat_id=TG_CHAT)
+    assert TG_TOKEN not in repr(notifier)
+    assert "configured" in repr(notifier)
+
+
+def test_telegram_skipped_when_no_high_findings(summary: AuditSummary) -> None:
+    compliant = AuditSummary(reports=(summary.reports[0],))
+    notifier = Notifier(telegram_token=TG_TOKEN, telegram_chat_id=TG_CHAT)
+    fake = FakePost()
+    notifier.post = fake
+
+    result = notifier.deliver(compliant)
+    assert result.status is Delivery.SKIPPED
+    assert result.reason == "no HIGH severity findings"
+    assert fake.calls == []

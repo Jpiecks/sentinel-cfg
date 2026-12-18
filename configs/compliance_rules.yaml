@@ -1,4 +1,4 @@
-# net-compliance-bot -- security compliance rules
+# sentinel-cfg -- security compliance rules
 #
 # Schema per rule:
 #   id          : stable identifier used in reports and CI gates

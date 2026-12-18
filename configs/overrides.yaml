@@ -1,4 +1,4 @@
-# net-compliance-bot -- per-host rule overrides
+# sentinel-cfg -- per-host rule overrides
 #
 # An override changes parameters of one rule for devices whose name matches a
 # glob. The rule id never changes, so waivers and reports still refer to the
