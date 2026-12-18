@@ -3,8 +3,8 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![CI](https://github.com/Jpiecks/sentinel-cfg/actions/workflows/ci.yml/badge.svg)](https://github.com/Jpiecks/sentinel-cfg/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Showcase](https://img.shields.io/badge/showcase-live-46e3a4)](https://jpiecks.github.io/sentinel-cfg/)
-[![Release](https://img.shields.io/github/v/release/Jpiecks/sentinel-cfg?color=46e3a4)](https://github.com/Jpiecks/sentinel-cfg/releases/tag/v1.0.0)
+[![Showcase](https://img.shields.io/badge/showcase-live-72f5d8)](https://jpiecks.github.io/sentinel-cfg/)
+[![Release](https://img.shields.io/github/v/release/Jpiecks/sentinel-cfg?color=72f5d8)](https://github.com/Jpiecks/sentinel-cfg/releases/tag/v1.0.0)
 
 **Compliance-as-code for network device configurations: audit, diff, alert, and safely remediate.**
 

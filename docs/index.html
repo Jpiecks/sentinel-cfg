@@ -1,1339 +1,1134 @@
 <!doctype html>
 <html lang="en" data-type="software">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>sentinel-cfg — Network config compliance you can prove</title>
-  <meta name="description" content="Audit Cisco IOS, IOS-XR and Arista EOS running-configs against versioned YAML rules. Offline or over SSH. JSON, Markdown and SARIF reports, drift detection, Discord and Telegram alerts, and allowlist-gated remediation. MIT licensed.">
-  <meta name="page-type" content="software">
-  <meta name="site-kind" content="software">
-  <meta name="theme-color" content="#060a0f">
-  <link rel="canonical" href="https://jpiecks.github.io/sentinel-cfg/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="sentinel-cfg — Network config compliance you can prove">
-  <meta property="og:description" content="YAML compliance rules for Cisco and Arista configs. Offline or SSH audit, drift detection, SARIF reports, Discord/Telegram alerts, safe dry-run remediation.">
-  <meta property="og:url" content="https://jpiecks.github.io/sentinel-cfg/">
-  <meta property="og:image" content="https://jpiecks.github.io/sentinel-cfg/og.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="sentinel-cfg — Network config compliance you can prove">
-  <meta name="twitter:description" content="YAML compliance rules for Cisco and Arista configs. Offline or SSH audit, drift detection, SARIF reports, alerts, safe remediation.">
-  <meta name="twitter:image" content="https://jpiecks.github.io/sentinel-cfg/og.png">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <style>
-    @font-face{font-family:"Inter";src:url("fonts/inter-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-    @font-face{font-family:"Space Grotesk";src:url("fonts/space-grotesk-latin.woff2") format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
-    @font-face{font-family:"JetBrains Mono";src:url("fonts/jetbrains-mono-latin.woff2") format("woff2");font-weight:100 800;font-style:normal;font-display:swap}
-    :root{
-      --bg:#060a0f;
-      --bg-2:#080e15;
-      --surface:#0c141d;
-      --surface-2:#101a25;
-      --ink:#ecf4f9;
-      --ink-2:#a8bbc9;
-      --muted:#7b8f9e;
-      --green:#46e3a4;
-      --green-dim:#27b985;
-      --green-soft:rgba(70,227,164,.1);
-      --amber:#f4b860;
-      --amber-soft:rgba(244,184,96,.12);
-      --red:#ff7a7a;
-      --red-soft:rgba(255,122,122,.12);
-      --cyan:#6fd6ff;
-      --line:rgba(160,190,212,.14);
-      --line-2:rgba(160,190,212,.26);
-      --display:"Space Grotesk",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
-      --body:"Inter",ui-sans-serif,system-ui,"Segoe UI",sans-serif;
-      --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
-      --wrap:1160px;
-      --radius:14px;
-      color-scheme:dark;
-    }
-    *,*::before,*::after{box-sizing:border-box}
-    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-    body{
-      margin:0;
-      background:var(--bg);
-      color:var(--ink);
-      font-family:var(--body);
-      font-size:16px;
-      line-height:1.65;
-      -webkit-font-smoothing:antialiased;
-      overflow-x:hidden;
-    }
-    ::selection{background:rgba(70,227,164,.28);color:#fff}
-    a{color:inherit;text-decoration:none}
-    img,svg{display:block;max-width:100%}
-    button{font:inherit;color:inherit}
-    h1,h2,h3,h4,p{margin:0}
-    ul{margin:0;padding:0;list-style:none}
-    :focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
-    .skip{
-      position:absolute;left:16px;top:-60px;z-index:100;
-      background:var(--green);color:#04140d;font-weight:600;
-      padding:10px 16px;border-radius:8px;transition:top .15s ease;
-    }
-    .skip:focus{top:12px}
-    .wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
-    .mono{font-family:var(--mono)}
-    code.inline{font-family:var(--mono);font-size:.86em;color:#d3e2ec;background:rgba(160,190,212,.09);border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap}
-    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sentinel-cfg: network config compliance for Cisco and Arista</title>
+<meta name="description" content="Audit Cisco IOS, IOS-XE, IOS-XR and Arista EOS running-configs against versioned YAML rules. Offline or over SSH, with JSON, Markdown and SARIF reports.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="canonical" href="https://jpiecks.github.io/sentinel-cfg/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="sentinel-cfg">
+<meta property="og:title" content="sentinel-cfg: network config compliance for Cisco and Arista">
+<meta property="og:description" content="Versioned YAML rules for Cisco and Arista configs. Offline or SSH audit, drift diffs, waivers, JSON, Markdown and SARIF reports, and allowlisted remediation.">
+<meta property="og:url" content="https://jpiecks.github.io/sentinel-cfg/">
+<meta property="og:image" content="https://jpiecks.github.io/sentinel-cfg/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="sentinel-cfg: network config compliance for Cisco and Arista">
+<meta name="twitter:description" content="Versioned YAML rules for Cisco and Arista configs. Offline or SSH audit, drift diffs, waivers, reports, and allowlisted remediation.">
+<meta name="twitter:image" content="https://jpiecks.github.io/sentinel-cfg/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist";src:url("fonts/geist-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("fonts/geist-mono-latin.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  --bg:#0a0a0c;--bg-2:#08080a;--panel:#111115;
+  --ink:#adaca6;--ink-2:#c9c7bf;--hi:#fbfbf8;--muted:#9e9da3;--dim:#77767c;
+  --line:rgba(173,172,166,.24);--line-2:rgba(173,172,166,.44);
+  --blue:#1515bd;--blue-deep:#0f0f9a;--blue-line:#4b4be9;--on-blue:#fbfbf8;--on-blue-2:#cbc9f4;
+  --aqua:#72f5d8;--yellow:#fff06c;--red:#ff4a3d;--green:#35d48b;
+  --sans:"Geist",ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --wrap:1340px;--gutter:32px;--sec-pad:clamp(68px,7.4vw,104px);
+  --dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Ccircle cx='1.5' cy='1.5' r='.8' fill='%233d3d46'/%3E%3C/svg%3E");
+  --checker:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Crect width='3' height='3' fill='%23adaca6'/%3E%3Crect x='3' y='3' width='3' height='3' fill='%23adaca6'/%3E%3Crect x='3' width='3' height='3' fill='%230a0a0c'/%3E%3Crect y='3' width='3' height='3' fill='%230a0a0c'/%3E%3C/svg%3E");
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip}
+h1,h2,h3,p,figure,pre,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+code,kbd,pre{font-family:var(--mono)}
+[hidden]{display:none!important}
+::selection{background:var(--aqua);color:var(--bg)}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.px-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.px{width:12px;height:12px;flex:none;shape-rendering:crispEdges}
+.wrap{width:min(var(--wrap),calc(100% - var(--gutter)*2));margin-inline:auto}
+.skip-link{position:fixed;left:16px;top:12px;z-index:100;background:var(--aqua);color:var(--bg);padding:10px 14px;font:500 13px/1 var(--mono);transform:translateY(-180%);transition:transform .15s ease}
+.skip-link:focus{transform:none}
 
-    /* ---------- header ---------- */
-    .site-head{
-      position:sticky;top:0;z-index:50;
-      background:rgba(6,10,15,.78);
-      backdrop-filter:blur(14px) saturate(140%);
-      -webkit-backdrop-filter:blur(14px) saturate(140%);
-      border-bottom:1px solid var(--line);
-    }
-    .nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:24px}
-    .brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.02em}
-    .brand-text{white-space:nowrap}
-    .brand-mark{width:28px;height:28px;flex:none}
-    .brand .cfg{color:var(--green)}
-    .nav-links{display:flex;align-items:center;gap:4px}
-    .nav-links a{
-      padding:8px 13px;border-radius:8px;font-size:14.5px;color:var(--ink-2);
-      transition:color .15s ease,background .15s ease;
-    }
-    .nav-links a:hover{color:var(--ink);background:rgba(160,190,212,.08)}
-    .nav-cta{display:flex;align-items:center;gap:10px}
-    .nav-toggle{display:none;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line-2);border-radius:10px;background:transparent;cursor:pointer}
-    .nav-toggle svg{width:20px;height:20px}
-    .mobile-menu{display:none}
+/* buttons and links */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 18px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:500 14px/1 var(--sans);letter-spacing:-.01em;white-space:nowrap;cursor:pointer;transition:transform .14s steps(2),background-color .15s ease,color .15s ease,border-color .15s ease,box-shadow .14s steps(2)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--aqua);color:var(--hi);border-color:var(--hi);background:rgba(173,172,166,.07)}
+.btn:active{transform:none;box-shadow:none}
+.btn--solid{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn--solid:hover{background:var(--hi);border-color:var(--hi);color:var(--bg)}
+.btn--sm{min-height:34px;padding:0 12px;font-size:12px;gap:7px}
+.btn--sm .px{width:10px;height:10px}
 
-    /* ---------- buttons ---------- */
-    .btn{
-      display:inline-flex;align-items:center;justify-content:center;gap:9px;
-      min-height:46px;padding:0 20px;border-radius:10px;border:1px solid transparent;
-      font-weight:600;font-size:15px;letter-spacing:-.01em;cursor:pointer;
-      transition:transform .12s ease,background .15s ease,border-color .15s ease,box-shadow .15s ease;
-      white-space:nowrap;
-    }
-    .btn svg{width:16px;height:16px;flex:none;transition:transform .15s ease}
-    .btn:active{transform:translateY(1px)}
-    .btn-primary{background:var(--green);color:#03130c;box-shadow:0 8px 28px -10px rgba(70,227,164,.55)}
-    .btn-primary:hover{background:#63ecb4;transform:translateY(-1px)}
-    .btn-primary:hover svg{transform:translateX(2px)}
-    .btn-ghost{background:rgba(160,190,212,.05);border-color:var(--line-2);color:var(--ink)}
-    .btn-ghost:hover{background:rgba(160,190,212,.1);border-color:rgba(160,190,212,.42);transform:translateY(-1px)}
-    .btn-sm{min-height:38px;padding:0 14px;font-size:13.5px;border-radius:9px}
-    .btn-ghost:hover svg{transform:translate(2px,-2px)}
+/* nav */
+.nav{position:absolute;inset:0 0 auto 0;z-index:40}
+.nav-inner{display:flex;align-items:center;gap:28px;height:72px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:500 20px/1 var(--mono);letter-spacing:-.045em;color:var(--hi);white-space:nowrap}
+.brand-mark{width:22px;height:20px;flex:none;color:var(--hi);shape-rendering:crispEdges}
+.brand:hover .brand-mark{color:var(--aqua)}
+.nav-links{display:flex;align-items:center;gap:26px;margin-inline:auto}
+.nav-links a{position:relative;padding:8px 0;font:400 12px/1 var(--mono);color:var(--ink);white-space:nowrap}
+.nav-links a::after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:1px;background:var(--hi);transition:right .2s ease}
+.nav-links a:hover{color:var(--hi)}
+.nav-links a:hover::after{right:0}
+.nav-actions{display:flex;align-items:center;gap:20px}
+.nav-gh{padding:8px 0;border-bottom:1px solid transparent;font:400 12px/1 var(--mono);color:var(--ink);white-space:nowrap}
+.nav-gh:hover{color:var(--hi);border-bottom-color:var(--hi)}
+.nav-toggle{display:none;align-items:center;gap:9px;margin-left:auto;padding:8px 0 8px 10px;font:400 12px/1 var(--mono);color:var(--ink-2)}
+.nav-toggle .bars{display:grid;gap:4px}
+.nav-toggle .bars i{display:block;width:16px;height:2px;background:currentColor}
+.mobile-nav{position:absolute;left:var(--gutter);right:var(--gutter);top:64px;z-index:45;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:7px 7px 0 var(--ink);padding:8px 16px 16px}
+.mobile-nav[hidden]{display:none}
+.mobile-nav a.m-link{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line);font:500 18px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink-2)}
+.mobile-nav a.m-link:hover{color:var(--hi)}
+.mobile-nav a.m-link span{font:400 11px/1 var(--mono);color:var(--muted)}
+.mobile-nav .btn{width:100%;margin-top:14px}
 
-    /* ---------- hero ---------- */
-    .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-    .hero::before{
-      content:"";position:absolute;inset:0;pointer-events:none;
-      background-image:
-        linear-gradient(rgba(140,175,200,.055) 1px,transparent 1px),
-        linear-gradient(90deg,rgba(140,175,200,.055) 1px,transparent 1px);
-      background-size:64px 64px;
-      -webkit-mask-image:radial-gradient(ellipse 90% 75% at 50% 35%,#000 20%,transparent 78%);
-      mask-image:radial-gradient(ellipse 90% 75% at 50% 35%,#000 20%,transparent 78%);
-    }
-    .hero::after{
-      content:"";position:absolute;inset:0;pointer-events:none;
-      background:
-        radial-gradient(720px 420px at 12% 8%,rgba(70,227,164,.11),transparent 65%),
-        radial-gradient(760px 520px at 92% 42%,rgba(111,214,255,.09),transparent 65%);
-    }
-    .hero-inner{
-      position:relative;z-index:1;min-width:0;
-      display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.12fr);
-      gap:56px;align-items:center;
-      padding:82px 0 86px;min-height:calc(100vh - 68px);
-    }
-    @media (min-width:1180px){.hero-inner{min-height:min(760px,calc(100vh - 68px))}}
-    .eyebrow{
-      display:inline-flex;align-items:center;gap:9px;
-      font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.14em;
-      text-transform:uppercase;color:var(--green);
-    }
-    .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(70,227,164,.14);animation:pulse 2.6s ease-in-out infinite}
-    @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(70,227,164,.14)}50%{box-shadow:0 0 0 7px rgba(70,227,164,.04)}}
-    h1{
-      margin-top:20px;
-      font-family:var(--display);font-weight:600;
-      font-size:clamp(2.55rem,5.1vw,4.35rem);
-      line-height:1.02;letter-spacing:-.045em;
-      text-wrap:balance;
-    }
-    .grad{
-      background:linear-gradient(100deg,var(--green) 10%,var(--cyan) 92%);
-      -webkit-background-clip:text;background-clip:text;color:transparent;
-    }
-    .lede{
-      margin-top:22px;max-width:54ch;
-      font-size:clamp(1rem,1.25vw,1.105rem);line-height:1.68;color:var(--ink-2);
-    }
-    .lede strong{color:var(--ink);font-weight:600}
-    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-    .facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;margin-top:38px;padding-top:26px;border-top:1px solid var(--line)}
-    .fact{padding-right:18px;margin-right:18px;border-right:1px solid var(--line)}
-    .fact:last-child{border-right:0;margin-right:0;padding-right:0}
-    .fact b{display:block;font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
-    .fact span{display:block;margin-top:5px;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-    .hero-enter{animation:enter .7s cubic-bezier(.2,.7,.2,1) both}
-    .hero-enter-2{animation-delay:.08s}
-    .hero-enter-3{animation-delay:.16s}
-    @keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.hero-stage{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;padding-top:88px;padding-bottom:28px;min-height:0}
+.scope{position:absolute;top:14px;left:50%;width:min(1240px,92vw);aspect-ratio:760/420;transform:translateX(-50%);z-index:0;pointer-events:none}
+.scope img{width:100%;height:100%;object-fit:contain;opacity:.94}
+.scope-scan{position:absolute;top:9%;bottom:9%;left:10.5%;width:1px;background:rgba(114,245,216,.48);animation:scan 11s steps(52,end) infinite alternate;will-change:left}
+.scope-scan::before,.scope-scan::after{content:"";position:absolute;left:-2px;width:5px;height:5px;background:var(--aqua)}
+.scope-scan::before{top:0}
+.scope-scan::after{bottom:0}
+@keyframes scan{from{left:10.5%}to{left:89.5%}}
+.scope-tag{position:absolute;display:inline-flex;align-items:center;gap:7px;padding:5px 8px;background:var(--bg);border:1px solid var(--line-2);color:var(--ink-2);font:400 11px/1.2 var(--mono);white-space:nowrap}
+.scope-tag i{display:block;width:5px;height:5px;background:var(--aqua)}
+.scope-tag--a{left:21%;top:36%}
+.scope-tag--b{left:66.5%;top:43%}
+.scope-tag--b i{background:var(--red)}
+.scope-cmd{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:9px;padding:7px 12px;background:#111116;border:1px solid var(--line-2);color:var(--ink-2);font:400 12px/1 var(--mono);white-space:nowrap;box-shadow:4px 4px 0 rgba(10,10,12,.75)}
+.scope-cmd b{display:block;width:5px;height:5px;background:var(--aqua)}
+.scope-cmd .dollar{color:var(--muted)}
+.hero-copy{position:relative;z-index:2;width:100%;text-align:center;margin-top:clamp(210px,36vh,330px)}
+.hero h1{margin-inline:auto;font-size:clamp(3rem,8vw,7.5rem);line-height:.92;letter-spacing:-.058em;font-weight:400;color:var(--ink);white-space:nowrap}
+.hero-sub{max-width:760px;margin:26px auto 0;font-size:clamp(17px,1.5vw,20px);line-height:1.48;letter-spacing:-.015em;color:var(--ink);text-wrap:balance}
+.hero-sub code{font:400 .86em/1 var(--mono);color:var(--hi)}
+.hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+.mini-win{position:absolute;top:96px;right:max(24px,calc((100vw - var(--wrap))/2));z-index:3;width:220px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:7px 7px 0 var(--ink)}
+.mini-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line);font:400 10.5px/1.2 var(--mono);color:var(--muted)}
+.mini-bar .dots{display:inline-flex;gap:3px}
+.mini-bar .dots i{display:block;width:5px;height:5px;background:var(--aqua)}
+.mini-bar .dots i:nth-child(2){background:var(--yellow)}
+.mini-body{padding:10px 12px 11px}
+.mini-k{display:block;font:400 10.5px/1.3 var(--mono);color:var(--muted)}
+.mini-v{display:block;margin-top:4px;font:500 27px/1 var(--sans);letter-spacing:-.045em;color:var(--yellow)}
+.mini-track{height:5px;margin:10px 0 8px;border:1px solid var(--line-2)}
+.mini-track i{display:block;width:50%;height:100%;background:var(--aqua)}
+.mini-foot{display:flex;justify-content:space-between;gap:8px;font:400 10.5px/1.3 var(--mono);color:var(--ink-2)}
+.hero-strip{position:relative;z-index:4;border-top:1px solid var(--line)}
+.hero-strip-inner{display:flex;align-items:center;gap:10px 26px;min-height:58px;font:400 11.5px/1.3 var(--mono);color:var(--ink)}
+.hero-strip .cap{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.motion-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 0 6px 16px;border-left:1px solid var(--line);font:400 11.5px/1.3 var(--mono);color:var(--muted);white-space:nowrap}
+.motion-toggle::before{content:"";width:6px;height:6px;background:var(--aqua)}
+.motion-toggle:hover{color:var(--hi)}
+.motion-paused .motion-toggle::before{background:var(--yellow)}
+.motion-paused .scope-scan{animation-play-state:paused}
+html.m-enter .hero [data-enter-item]{opacity:0;translate:0 14px}
+html.m-enter-done .hero [data-enter-item]{opacity:1;translate:0 0;transition:opacity .7s cubic-bezier(.2,.7,.2,1),translate .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
 
-    /* topology backdrop */
-    .hero-copy,.hero-visual{min-width:0}
-    .hero-visual{position:relative}
-    .topology{position:absolute;inset:-70px -80px -60px -80px;width:calc(100% + 160px);height:calc(100% + 130px);pointer-events:none;z-index:0;opacity:.75}
-    .topology .node{fill:#0c141d;stroke:rgba(111,214,255,.5);stroke-width:1.2}
-    .topology .node.g{stroke:rgba(70,227,164,.65)}
-    .topology .link{stroke:rgba(111,214,255,.22);stroke-width:1;stroke-dasharray:3 6;animation:dash 14s linear infinite}
-    .topology .halo{fill:rgba(70,227,164,.13)}
-    @keyframes dash{to{stroke-dashoffset:-180}}
+/* sections and shared headings */
+.section{position:relative;padding:var(--sec-pad) 0;border-top:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:minmax(0,7.4fr) minmax(280px,4.6fr);column-gap:56px;align-items:end}
+.kicker{display:flex;align-items:center;gap:10px;margin-bottom:22px;font:400 11.5px/1.4 var(--mono);color:var(--muted)}
+.kicker::before{content:"";width:8px;height:8px;background:currentColor;opacity:.72}
+.sec-head h2{font-size:clamp(2.45rem,5.9vw,5.5rem);line-height:.94;letter-spacing:-.058em;font-weight:400;color:var(--ink);text-wrap:balance}
+.lede{justify-self:end;max-width:430px;padding-bottom:6px;font-size:17px;line-height:1.55;letter-spacing:-.012em;color:var(--ink)}
+.lede code{font:400 .86em/1 var(--mono);color:var(--hi)}
 
-    /* terminal window */
-    .term{
-      position:relative;z-index:1;
-      background:linear-gradient(180deg,#0d1722 0%,#070d14 100%);
-      border:1px solid var(--line-2);border-radius:16px;overflow:hidden;
-      box-shadow:0 40px 90px -32px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.025) inset,0 0 70px -30px rgba(70,227,164,.25);
-    }
-    .term::before{
-      content:"";position:absolute;inset:0;pointer-events:none;
-      background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 18%);
-    }
-    .term-bar{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.018)}
-    .term-dots{display:flex;gap:7px}
-    .term-dots i{width:11px;height:11px;border-radius:50%;display:block}
-    .term-dots i:nth-child(1){background:#ff5f57;opacity:.85}
-    .term-dots i:nth-child(2){background:#febc2e;opacity:.85}
-    .term-dots i:nth-child(3){background:#28c840;opacity:.85}
-    .term-title{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .term-replay{
-      margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;
-      background:transparent;border:1px solid var(--line);border-radius:7px;
-      font-family:var(--mono);font-size:11px;color:var(--ink-2);cursor:pointer;
-      transition:color .15s ease,border-color .15s ease,background .15s ease;
-    }
-    .term-replay:hover{color:var(--ink);border-color:var(--line-2);background:rgba(160,190,212,.07)}
-    .term-replay svg{width:12px;height:12px}
-    .term-body{
-      padding:18px 20px 16px;min-height:456px;
-      font-family:var(--mono);font-size:clamp(10.5px,1.05vw,12.5px);line-height:1.72;
-      color:#c3d3df;overflow-x:auto;white-space:pre;
-    }
-    .term-body .ln{display:block;min-height:1.72em}
-    .c-dim{color:#667d8d}
-    .c-cmd{color:#f0f7fb}
-    .c-green{color:var(--green)}
-    .c-red{color:var(--red)}
-    .c-amber{color:var(--amber)}
-    .c-cyan{color:var(--cyan)}
-    .c-b{font-weight:600}
-    .c-prompt{color:var(--green);user-select:none}
-    .term-cursor{display:inline-block;width:7px;height:1.15em;vertical-align:-2px;background:var(--green);animation:blink 1.05s steps(1) infinite}
-    @keyframes blink{50%{opacity:0}}
-    .term-extra{color:var(--muted)}
-    .term-report{
-      display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 18px;
-      opacity:1;transition:opacity .25s ease;
-    }
-    .term-report.is-hidden{opacity:0}
-    .file-chip{
-      display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:7px;
-      border:1px solid var(--line);background:rgba(70,227,164,.05);
-      font-family:var(--mono);font-size:11px;color:var(--ink-2);
-    }
-    .file-chip b{color:var(--green);font-weight:500}
-    .hero-note{
-      display:flex;align-items:center;gap:8px;margin-top:16px;
-      font-family:var(--mono);font-size:11.5px;color:var(--muted);
-    }
-    .hero-note svg{width:13px;height:13px;flex:none;color:var(--green)}
+/* windows */
+.win{position:relative;z-index:0;isolation:isolate;min-width:0;color:var(--ink);background:transparent}
+.win::after{content:"";position:absolute;z-index:-1;left:9px;top:9px;width:100%;height:100%;background-image:var(--checker);background-size:6px 6px;pointer-events:none}
+.win--blue{border:1px solid var(--blue-line);box-shadow:inset 0 0 0 1px var(--blue-deep)}
+.win--gray{border:1px solid var(--ink)}
+.win-bar{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:30px;padding:6px 10px;font:500 11.5px/1.2 var(--mono);letter-spacing:.01em}
+.win--blue .win-bar{background:var(--blue-deep);border-bottom:1px solid var(--blue-line);color:var(--on-blue)}
+.win--gray .win-bar{background:#96958f;border-bottom:1px solid var(--bg);color:var(--bg)}
+.win-dots{display:inline-flex;align-items:center;gap:4px}
+.win-dots i{display:block;width:7px;height:7px;background:var(--aqua)}
+.win-dots i:nth-child(2){background:var(--yellow)}
+.win-dots i:nth-child(3){background:var(--red)}
+.win-title{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-num{opacity:.72;font-weight:400}
+.win-body{position:relative;z-index:1;padding:18px 20px 20px}
+.win--blue .win-body{background:var(--blue);color:var(--on-blue)}
+.win--gray .win-body{background:var(--ink);color:var(--bg)}
+.win--gray :focus-visible{outline-color:var(--bg)}
+.win--blue :focus-visible{outline-color:var(--yellow)}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:22px;padding:0 8px;font:500 11px/1 var(--mono);white-space:nowrap}
+.chip--fail{background:var(--yellow);color:var(--bg)}
+.chip--pass{background:var(--aqua);color:var(--bg)}
+.code{font:400 11.5px/1.55 var(--mono);white-space:pre;overflow-x:auto;color:var(--bg);tab-size:2;scrollbar-width:thin}
 
-    /* ---------- stats strip ---------- */
-    .strip{border-bottom:1px solid var(--line);background:var(--bg-2)}
-    .strip-grid{display:grid;grid-template-columns:repeat(4,1fr)}
-    .strip-item{display:flex;align-items:center;gap:12px;padding:22px 24px;border-left:1px solid var(--line)}
-    .strip-item:first-child{border-left:0;padding-left:0}
-    .strip-item svg{width:19px;height:19px;color:var(--green);flex:none}
-    .strip-item b{display:block;font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
-    .strip-item span{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+/* audit */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:44px;border-top:1px solid var(--line)}
+.fact{min-width:0;padding:18px 22px 0 0;margin-right:22px;border-right:1px solid var(--line)}
+.fact:last-child{margin-right:0;padding-right:0;border-right:0}
+.fact strong{display:block;font:400 clamp(1.55rem,2.2vw,2rem)/1.04 var(--sans);letter-spacing:-.045em;color:var(--hi)}
+.fact-label{display:block;margin-top:8px;font:400 12px/1.4 var(--mono);color:var(--ink-2)}
+.fact-sub{display:block;margin-top:4px;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.band-dots{position:relative;margin-top:44px;padding:52px 0 62px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background-color:var(--bg-2);background-image:var(--dots);overflow:hidden}
+.audit-stage{display:flex;align-items:flex-end}
+.audit-win{flex:1 1 0;min-width:0}
+.summary-win{flex:0 0 360px;width:360px;margin-left:18px;margin-bottom:-26px;z-index:2}
+.audit-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:12px;border-bottom:1px solid rgba(251,251,248,.28);font:400 11.5px/1.4 var(--mono);color:var(--on-blue-2)}
+.audit-cmd{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-blue)}
+.audit-cmd .dollar{margin-right:6px;color:var(--aqua)}
+.dev + .dev{margin-top:16px;padding-top:16px;border-top:1px solid rgba(251,251,248,.22)}
+.dev-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.dev-name{font:500 14px/1.2 var(--mono);letter-spacing:-.01em;color:var(--hi)}
+.dev-verdict{font:400 11px/1.2 var(--mono);color:var(--on-blue-2);text-align:right}
+.dev-pass .dev-verdict{color:var(--aqua)}
+.rule-list li{display:grid;grid-template-columns:14px 186px minmax(120px,1fr) 48px 44px minmax(150px,1.25fr);grid-template-areas:"mark id name sev res detail";align-items:baseline;gap:2px 10px;padding:5px 0;border-top:1px solid rgba(251,251,248,.1);font:400 11.5px/1.42 var(--mono)}
+.rule-list li:first-child{border-top:0}
+.r-mark{grid-area:mark;font-weight:500}
+.r-id{grid-area:id;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-blue)}
+.r-name{grid-area:name;color:var(--on-blue-2)}
+.r-sev{grid-area:sev;font-size:10.5px;color:var(--on-blue-2)}
+.r-res{grid-area:res;font-size:10.5px;font-weight:500;text-align:right}
+.r-detail{grid-area:detail;color:var(--on-blue-2)}
+.rule-list .pass .r-mark,.rule-list .pass .r-res{color:var(--aqua)}
+.rule-list .fail .r-mark,.rule-list .fail .r-res{color:var(--yellow)}
+.rule-list .fail .r-id{color:var(--hi)}
+.rule-list .skip .r-mark,.rule-list .skip .r-res,.rule-list .skip .r-id,.rule-list .skip .r-name{color:#aaa8e8}
+.audit-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(251,251,248,.3);font:400 11.5px/1.4 var(--mono);color:var(--on-blue-2)}
+.audit-foot strong{font-weight:500;color:var(--hi)}
+.audit-foot .gate-fail{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:var(--yellow);color:var(--bg);font-weight:500}
+.summary-win .win-body{padding:14px 16px 16px}
+.summary-lead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.summary-lead strong{font:500 22px/1 var(--sans);letter-spacing:-.04em;color:var(--bg)}
+.summary-lead span{font:400 10.5px/1.35 var(--mono);color:#363632;text-align:right}
+.j-key{color:#0b0b85}
+.j-num{color:#7b1b14}
+.j-dim{color:#403f3a}
 
-    /* ---------- sections ---------- */
-    section{scroll-margin-top:68px}
-    .section{padding:clamp(76px,9vw,118px) 0;position:relative}
-    .section-alt{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-    .section-head{max-width:720px;margin-bottom:52px}
-    .section-head h2{
-      margin-top:16px;font-family:var(--display);font-weight:600;
-      font-size:clamp(2rem,3.7vw,3.05rem);line-height:1.07;letter-spacing:-.035em;text-wrap:balance;
-    }
-    .section-head p{margin-top:18px;color:var(--ink-2);font-size:1.06rem;line-height:1.68;max-width:60ch}
-    .section-head.center{margin-inline:auto;text-align:center}
-    .section-head.center p{margin-inline:auto}
+/* rules */
+.cols-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:44px;border-top:1px solid var(--line)}
+.col{padding:20px 28px 0 0;margin-right:28px;border-right:1px solid var(--line)}
+.col:last-child{margin-right:0;padding-right:0;border-right:0}
+.col h3{display:flex;align-items:center;gap:9px;margin-bottom:8px;font:500 17px/1.3 var(--sans);letter-spacing:-.02em;color:var(--hi)}
+.col h3 .px{color:var(--aqua)}
+.col p{max-width:40ch;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.col code,.lede code,.guard-item code,.start-note code{font:400 .87em/1.4 var(--mono);color:var(--ink-2)}
+.duo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:start;margin-top:44px}
+.duo > :last-child{margin-top:26px}
+.rule-win .win-body{padding:14px 16px 16px}
+.yamlsnip{font:400 12px/1.62 var(--mono);white-space:pre;overflow-x:auto;color:var(--bg);scrollbar-width:thin}
+.y-key{color:#0b0b85}
+.y-com{color:#30302c}
+.y-hl{padding:1px 3px;margin-inline:-3px;background:var(--yellow);color:var(--bg)}
+.scope-win .win-body{padding:16px 18px 18px}
+.scope-intro{display:flex;justify-content:space-between;gap:12px;margin-bottom:12px;font:400 11.5px/1.4 var(--mono);color:var(--on-blue-2)}
+.scope-intro strong{font-weight:500;color:var(--hi)}
+.scope-block{padding:10px 12px 12px;border:1px solid rgba(251,251,248,.3);background:rgba(8,8,10,.15)}
+.scope-block + .scope-block{margin-top:12px}
+.sb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font:500 12px/1.2 var(--mono);color:var(--hi)}
+.sb-head .chip{min-height:19px;padding:0 6px;font-size:10px}
+.scope-block pre{font:400 12px/1.62 var(--mono);white-space:pre;overflow-x:auto;color:var(--on-blue-2);scrollbar-width:thin}
+.hl-fail{display:inline-block;margin-inline:-4px;padding:0 4px;background:var(--yellow);color:var(--bg)}
+.hl-pass{display:inline-block;margin-inline:-4px;padding:0 4px;background:var(--aqua);color:var(--bg)}
+.sb-note{margin-top:8px;font:400 11px/1.4 var(--mono);color:var(--on-blue-2)}
+.scope-fail .sb-note{color:var(--yellow)}
+.scope-pass .sb-note{color:var(--aqua)}
 
-    /* ---------- pipeline ---------- */
-    .pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;position:relative}
-    .step{
-      min-width:0;position:relative;padding:24px 22px 22px;border-radius:var(--radius);
-      background:linear-gradient(180deg,rgba(16,26,37,.86),rgba(10,17,24,.9));
-      border:1px solid var(--line);display:flex;flex-direction:column;gap:14px;
-      transition:border-color .18s ease,transform .18s ease;
-    }
-    .step:hover{border-color:var(--line-2);transform:translateY(-2px)}
-    .step-top{display:flex;align-items:center;justify-content:space-between}
-    .step-num{font-family:var(--mono);font-size:11.5px;color:var(--green);letter-spacing:.1em}
-    .step-icon{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--green-soft);border:1px solid rgba(70,227,164,.22);color:var(--green)}
-    .step-icon svg{width:17px;height:17px}
-    .step h3{font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.015em}
-    .step p{font-size:14.3px;line-height:1.62;color:var(--ink-2)}
-    .step-code{
-      margin-top:auto;padding:12px 13px;border-radius:9px;background:rgba(4,9,14,.72);
-      border:1px solid var(--line);font-family:var(--mono);font-size:10.6px;line-height:1.78;color:#b7cad7;
-      overflow-x:auto;white-space:pre;
-    }
-    .step-code .ok{color:var(--green)}
-    .step-code .bad{color:var(--red)}
-    .step-code .dim{color:var(--muted)}
-    .step-code .amb{color:var(--amber)}
-    .step-code .cy{color:var(--cyan)}
+/* waivers and drift */
+.pair{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px;align-items:start;margin-top:44px}
+.waiver-win .win-body,.drift-win .win-body{padding:16px 18px 18px}
+.waiver-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(251,251,248,.24);font:400 11.5px/1.4 var(--mono);color:var(--on-blue-2)}
+.waiver-top .cmd{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-blue)}
+.waiver-list li{display:grid;grid-template-columns:16px 188px minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid rgba(251,251,248,.1);font:400 11.5px/1.45 var(--mono)}
+.waiver-list li:first-child{border-top:0}
+.w-mark{font-weight:500}
+.w-id{white-space:nowrap;color:var(--hi)}
+.w-info{min-width:0;color:var(--on-blue-2)}
+.w-res{font-size:10.5px;font-weight:500;text-align:right;white-space:nowrap}
+.waived .w-mark,.waived .w-res{color:var(--aqua)}
+.failed .w-mark,.failed .w-res{color:var(--yellow)}
+.failed .w-id{color:var(--hi)}
+.skipped .w-mark,.skipped .w-res,.skipped .w-id{color:#aaa8e8}
+.waiver-reason{grid-column:2 / -1;font-size:11px;color:var(--on-blue-2)}
+.waiver-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(251,251,248,.3);font:400 11.5px/1.45 var(--mono);color:var(--on-blue-2)}
+.waiver-foot strong{font-weight:500;color:var(--hi)}
+.waiver-foot .chips{display:inline-flex;flex-wrap:wrap;gap:6px}
+.drift-win .win-body{padding:16px 18px 18px}
+.drift-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(10,10,12,.28);font:400 11.5px/1.4 var(--mono);color:#30302c}
+.drift-stat{display:inline-flex;gap:5px}
+.drift-stat b{padding:2px 6px;font-weight:500}
+.drift-stat .add{background:var(--bg);color:var(--aqua)}
+.drift-stat .del{background:var(--bg);color:var(--yellow)}
+.diff{border:1px solid rgba(10,10,12,.35);background:rgba(10,10,12,.06);font:400 12px/1.72 var(--mono)}
+.diff div{padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diff .minus{background:rgba(255,74,61,.16);color:#59120d}
+.diff .plus{background:rgba(21,21,189,.13);color:#0b0b85}
+.diff .sign{display:inline-block;width:14px;font-weight:600}
+.drift-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;margin-top:12px;font:400 11px/1.45 var(--mono);color:#33332f}
 
-    /* ---------- bento features ---------- */
-    .bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-    .card{
-      grid-column:span 6;min-width:0;position:relative;display:flex;flex-direction:column;
-      padding:28px 28px 26px;border-radius:16px;border:1px solid var(--line);
-      background:linear-gradient(180deg,rgba(15,24,35,.78),rgba(9,15,22,.86));
-      transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
-      overflow:hidden;
-    }
-    .card:hover{transform:translateY(-2px);border-color:var(--line-2);box-shadow:0 20px 50px -30px rgba(0,0,0,.9)}
-    .card::after{
-      content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-      background:radial-gradient(420px 180px at 100% 0%,rgba(111,214,255,.06),transparent 70%);
-      opacity:0;transition:opacity .2s ease;
-    }
-    .card:hover::after{opacity:1}
-    .card-a{grid-column:span 7}.card-b{grid-column:span 5}
-    .card-c{grid-column:span 5}.card-d{grid-column:span 7}
-    .card-e{grid-column:span 5}.card-f{grid-column:span 7}
-    .card-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
-    .card-ico{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--green-soft);border:1px solid rgba(70,227,164,.2);color:var(--green)}
-    .card-ico svg{width:16px;height:16px}
-    .card h3{font-family:var(--display);font-size:19.5px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
-    .card p{font-size:14.6px;line-height:1.65;color:var(--ink-2);max-width:56ch}
-    .card p + p{margin-top:10px}
-    .card code.inline{font-family:var(--mono);font-size:.86em;color:#d3e2ec;background:rgba(160,190,212,.1);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
-    .card-visual{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
-    .codeblock{
-      margin:0;padding:15px 16px;border-radius:10px;background:rgba(4,9,14,.78);
-      border:1px solid var(--line);font-family:var(--mono);font-size:11.8px;line-height:1.72;
-      color:#b9ccd9;overflow-x:auto;white-space:pre;
-    }
-    .codeblock .k{color:#8ed8ff}
-    .codeblock .s{color:#a7e8c9}
-    .codeblock .c{color:#5f7686}
-    .codeblock .n{color:#f4b860}
-    .codeblock .bad{color:var(--red)}
-    .codeblock .ok{color:var(--green)}
-    .codeblock .dim{color:var(--muted)}
+/* reports */
+.reports-win .win-body{padding:18px 20px 58px}
+.report-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.report-col{min-width:0;padding:0 22px;border-left:1px solid rgba(10,10,12,.3)}
+.report-col:first-child{padding-left:0;border-left:0}
+.report-col:last-child{padding-right:0}
+.report-col-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(10,10,12,.28)}
+.report-col-head strong{font:500 14px/1.2 var(--mono);color:var(--bg)}
+.report-col-head span{font:400 10.5px/1.2 var(--mono);color:#393935;white-space:nowrap}
+.report-col .code{min-height:214px;font-size:11.2px;line-height:1.6}
+.report-col-note{max-width:34ch;margin-top:12px;font-size:13px;line-height:1.45;color:#2f2f2b}
+.alert-wrap{position:relative;z-index:2;display:flex;justify-content:flex-end;margin-top:-28px;padding-right:24px}
+.alert-win{width:min(100%,940px)}
+.alert-win .win-body{padding:16px 18px 16px}
+.alert-cols{display:grid;grid-template-columns:1fr 1fr}
+.alert-col{min-width:0;padding:0 20px;border-left:1px solid rgba(251,251,248,.25)}
+.alert-col:first-child{padding-left:0;border-left:0}
+.alert-col:last-child{padding-right:0}
+.alert-k{margin-bottom:9px;font:400 11px/1.4 var(--mono);color:var(--aqua)}
+.alert-lead{font:500 12.5px/1.5 var(--sans);color:var(--hi)}
+.embed{margin-top:8px;padding:10px 12px;border-left:3px solid var(--yellow);background:rgba(8,8,10,.22);font-size:12px;line-height:1.5;color:var(--on-blue-2)}
+.embed strong{font-weight:500;color:var(--hi)}
+.embed-fields{margin-top:7px;color:var(--on-blue-2)}
+.embed-fields span{display:block}
+.embed-foot{margin-top:8px;font:400 10.5px/1.4 var(--mono);color:#b4b2ee}
+.tg{font:400 11px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--on-blue-2)}
+.tg b{font-weight:500;color:var(--hi)}
+.alert-note{margin-top:14px;padding-top:12px;border-top:1px solid rgba(251,251,248,.22);font:400 11px/1.5 var(--mono);color:#c2c0f0}
 
-    .scope-row{display:flex;flex-wrap:wrap;gap:8px}
-    .tag{
-      display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;
-      border:1px solid var(--line);background:rgba(160,190,212,.05);
-      font-family:var(--mono);font-size:11.5px;color:var(--ink-2);
-    }
-    .tag b{color:var(--cyan);font-weight:500}
-    .tag.g b{color:var(--green)}
-    .tag.amber b{color:var(--amber)}
-    .scope-table{margin-top:14px;width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.6px}
-    .scope-table td{padding:8px 0;border-top:1px solid var(--line);color:var(--ink-2);vertical-align:top}
-    .scope-table td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
-    .scope-table .st-skip{color:var(--amber)}
+/* remediation */
+.remed-grid{display:grid;grid-template-columns:minmax(0,7.2fr) minmax(0,4.8fr);gap:44px;align-items:start;margin-top:44px}
+.plan-win .win-body{padding:16px 18px 18px}
+.plan-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;margin-bottom:2px;border-bottom:1px solid rgba(251,251,248,.28);font:400 11.5px/1.4 var(--mono);color:var(--on-blue-2)}
+.plan-top .cmd{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--on-blue)}
+.plan-row{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;padding:11px 0}
+.plan-row + .plan-row{border-top:1px solid rgba(251,251,248,.11)}
+.plan-state{align-self:start;display:inline-flex;justify-content:center;padding:3px 6px;font:500 10.5px/1.2 var(--mono);text-align:center}
+.plan-ready .plan-state{background:var(--aqua);color:var(--bg)}
+.plan-manual .plan-state{background:var(--yellow);color:var(--bg)}
+.plan-id{display:block;margin-bottom:3px;font:500 12px/1.3 var(--mono);color:var(--hi)}
+.plan-cmds{display:block;font:400 11.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--on-blue-2)}
+.plan-reason{display:block;margin-top:4px;font:400 11px/1.45 var(--mono);color:var(--yellow)}
+.plan-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(251,251,248,.3);font:400 11px/1.45 var(--mono);color:var(--on-blue-2)}
+.plan-foot strong{font-weight:500;color:var(--hi)}
+.guard-cmd{display:flex;align-items:baseline;gap:10px;margin-bottom:26px;padding:12px 14px;border:1px solid var(--line-2);background:var(--bg-2);font:400 11.5px/1.5 var(--mono);color:var(--ink-2)}
+.guard-cmd b{flex:none;padding:2px 6px;background:var(--yellow);color:var(--bg);font-weight:500}
+.guard-item{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 14px;padding:18px 0;border-top:1px solid var(--line)}
+.guard-item:last-child{padding-bottom:0}
+.ico{display:grid;place-items:center;width:22px;height:22px;margin-top:2px;border:1px solid var(--line-2);color:var(--aqua)}
+.ico--yellow{color:var(--yellow)}
+.ico .px{width:11px;height:11px}
+.guard-item h3{margin-bottom:6px;font:500 16px/1.3 var(--sans);letter-spacing:-.015em;color:var(--hi)}
+.guard-item p{font-size:14.5px;line-height:1.55;color:var(--muted)}
 
-    .waiver{
-      display:flex;flex-direction:column;gap:10px;padding:15px 16px;border-radius:10px;
-      border:1px solid rgba(244,184,96,.28);background:linear-gradient(180deg,rgba(244,184,96,.07),rgba(244,184,96,.02));
-      font-family:var(--mono);font-size:11.8px;color:#c7d5df;
-    }
-    .waiver-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .waiver-id{color:var(--amber);font-weight:500;letter-spacing:.02em}
-    .waiver-exp{color:var(--muted)}
-    .waiver-rule{color:#e9f2f8}
-    .waiver-rule span{color:var(--muted)}
-    .waiver-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px dashed rgba(244,184,96,.24)}
-    .waiver-state{color:var(--green)}
-    .waiver-state::before{content:"● ";font-size:9px;vertical-align:1px}
+/* quickstart */
+.quick-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px;align-items:start;margin-top:44px}
+.quick-win .win-body{padding:8px 18px 12px}
+.quick-out{margin-top:4px;padding:11px 0 2px;border-top:1px solid rgba(251,251,248,.28);font:400 11.5px/1.5 var(--mono);color:var(--on-blue-2)}
+.quick-out b{font-weight:500;color:var(--hi)}
+.quick-out .quick-exit{display:inline-block;margin-left:6px;padding:1px 6px;background:var(--yellow);color:var(--bg);font-weight:500}
+.cmd-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0}
+.cmd-row + .cmd-row{border-top:1px solid rgba(251,251,248,.14)}
+.cmd-n{font:400 11px/1 var(--mono);color:#aaa8ea}
+.cmd-code{min-width:0;padding:2px 0;overflow-x:auto;white-space:nowrap;font:400 12px/1.5 var(--mono);color:var(--hi);scrollbar-width:thin}
+.copy-btn{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 10px;border:1px solid rgba(251,251,248,.5);background:transparent;color:var(--on-blue);font:400 11px/1 var(--mono);white-space:nowrap;transition:transform .12s steps(2),background-color .15s ease,color .15s ease,border-color .15s ease,box-shadow .12s steps(2)}
+.copy-btn .px{width:10px;height:10px}
+.copy-btn:hover{background:var(--yellow);border-color:var(--yellow);color:var(--bg);transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--aqua)}
+.copy-btn:active{transform:none;box-shadow:none}
+.copy-btn[data-copied="true"]{background:var(--aqua);border-color:var(--aqua);color:var(--bg)}
+.start-note{font-size:15px;line-height:1.55;color:var(--ink)}
+.link-list{margin-top:22px;border-top:1px solid var(--line)}
+.link-list a{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink-2);transition:color .15s ease,padding-left .15s steps(2)}
+.link-list a:hover{color:var(--hi);padding-left:6px}
+.link-name{display:block;font:400 15px/1.3 var(--sans);letter-spacing:-.01em}
+.link-list .meta{display:block;margin-top:3px;font:400 11px/1.4 var(--mono);color:var(--muted)}
+.link-list .arr{flex:none;font:400 12px/1 var(--mono);color:var(--muted)}
+.link-list a:hover .arr{color:var(--aqua)}
 
-    .diffcard{padding:14px 16px;border-radius:10px;background:rgba(4,9,14,.78);border:1px solid var(--line);font-family:var(--mono);font-size:11.9px;line-height:1.8;overflow-x:auto;white-space:pre}
-    .diffcard .add{color:var(--green)}
-    .diffcard .rem{color:var(--red)}
-    .diffcard .meta{color:var(--muted)}
+/* footer */
+.footer{padding:26px 0 32px;border-top:1px solid var(--line);background:var(--bg)}
+.footer-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px 28px}
+.footer .brand{font-size:17px;gap:8px}
+.footer .brand-mark{width:18px;height:16px}
+.footer-links{display:flex;flex-wrap:wrap;gap:8px 20px;font:400 11.5px/1.4 var(--mono);color:var(--muted)}
+.footer-links a{padding:3px 0;border-bottom:1px solid transparent}
+.footer-links a:hover{color:var(--hi);border-bottom-color:var(--ink)}
+.footer-legal{font:400 11px/1.5 var(--mono);color:var(--muted)}
 
-    .alert-stack{display:flex;flex-direction:column;gap:10px}
-    .alert{
-      display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border-radius:10px;
-      border:1px solid var(--line);background:rgba(4,9,14,.6);
-    }
-    .alert-ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;font-family:var(--mono);font-size:11px;font-weight:600}
-    .alert-ico.d{background:rgba(111,214,255,.12);color:var(--cyan);border:1px solid rgba(111,214,255,.25)}
-    .alert-ico.t{background:rgba(70,227,164,.1);color:var(--green);border:1px solid rgba(70,227,164,.25)}
-    .alert-body{min-width:0}
-    .alert-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--mono);font-size:11.8px;color:var(--ink)}
-    .alert-title span{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
-    .alert-text{margin-top:3px;font-size:13px;line-height:1.5;color:var(--ink-2);overflow-wrap:anywhere}
-
-    .guard-list{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;margin-top:16px}
-    .guard-list li{display:flex;align-items:flex-start;gap:8px;font-size:13.6px;color:var(--ink-2);line-height:1.45}
-    .guard-list svg{width:15px;height:15px;color:var(--green);flex:none;margin-top:3px}
-    .plan{padding:16px 17px;border-radius:10px;background:rgba(4,9,14,.78);border:1px solid var(--line);font-family:var(--mono);font-size:11.9px;line-height:1.85;overflow-x:auto;white-space:pre}
-    .plan .ok{color:var(--green)}
-    .plan .cmd{color:#dbe8f0}
-    .plan .manual{color:var(--amber)}
-    .plan .note{color:var(--muted)}
-    .plan .badge{display:inline-block;padding:0 5px;border-radius:4px;background:var(--amber-soft);border:1px solid rgba(244,184,96,.3);font-size:10px;letter-spacing:.04em}
-    .plan .badge-ok{display:inline-block;padding:0 5px;border-radius:4px;background:var(--green-soft);border:1px solid rgba(70,227,164,.26);color:var(--green);font-size:10px;letter-spacing:.04em}
-
-    /* ---------- reports ---------- */
-    .files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-    .file{
-      min-width:0;display:flex;flex-direction:column;border-radius:15px;border:1px solid var(--line);
-      background:linear-gradient(180deg,rgba(15,24,35,.82),rgba(8,14,20,.9));overflow:hidden;
-      transition:transform .18s ease,border-color .18s ease;
-    }
-    .file:hover{transform:translateY(-2px);border-color:var(--line-2)}
-    .file-bar{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.015)}
-    .file-ext{
-      font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;padding:2px 6px;border-radius:5px;
-      border:1px solid var(--line);color:var(--cyan);background:rgba(111,214,255,.08);
-    }
-    .file-ext.md{color:var(--green);background:rgba(70,227,164,.08);border-color:rgba(70,227,164,.22)}
-    .file-ext.sarif{color:var(--amber);background:rgba(244,184,96,.08);border-color:rgba(244,184,96,.24)}
-    .file-bar span{font-family:var(--mono);font-size:11.6px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .file-body{padding:16px 16px 18px;font-size:13px;flex:1;min-height:292px}
-    .file-desc{padding:13px 15px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}
-    .json-preview{font-family:var(--mono);font-size:11.3px;line-height:1.72;color:#b9ccd9;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
-    .json-preview .key{color:#8ed8ff}
-    .json-preview .str{color:#a7e8c9}
-    .json-preview .num{color:#f4b860}
-    .md-preview{font-size:12.8px}
-    .md-preview h4{font-family:var(--display);font-size:14.5px;font-weight:600;letter-spacing:-.01em;padding-bottom:9px;border-bottom:1px solid var(--line);color:var(--ink)}
-    .md-preview .md-meta{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0 12px}
-    .pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2)}
-    .pill.bad{color:var(--red);border-color:rgba(255,122,122,.3);background:var(--red-soft)}
-    .pill.ok{color:var(--green);border-color:rgba(70,227,164,.28);background:var(--green-soft)}
-    .md-table{width:100%;border-collapse:collapse;font-size:12.3px}
-    .md-table td{padding:6px 0;border-bottom:1px solid rgba(160,190,212,.09);color:var(--ink-2)}
-    .md-table td:last-child{text-align:right;font-family:var(--mono);font-size:11.3px;color:var(--ink)}
-    .md-table tr:last-child td{border-bottom:0}
-
-    /* ---------- safety ---------- */
-    .safety-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:56px;align-items:center}
-    .safety-copy,.plan-wrap{min-width:0}
-    .safety-copy .eyebrow{color:var(--amber)}
-    .safety-copy h2{margin-top:16px;font-family:var(--display);font-weight:600;font-size:clamp(2rem,3.5vw,2.9rem);line-height:1.08;letter-spacing:-.035em;text-wrap:balance}
-    .safety-copy > p{margin-top:18px;color:var(--ink-2);font-size:1.04rem;line-height:1.68;max-width:52ch}
-    .guards{margin-top:26px;display:flex;flex-direction:column;gap:15px}
-    .guard{display:flex;gap:13px;align-items:flex-start}
-    .guard-ico{width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;background:rgba(160,190,212,.06);border:1px solid var(--line);color:var(--green)}
-    .guard-ico svg{width:15px;height:15px}
-    .guard b{display:block;font-size:14.8px;font-weight:600;color:var(--ink);letter-spacing:-.005em}
-    .guard span{display:block;font-size:13.6px;color:var(--muted);line-height:1.5;margin-top:1px}
-    .plan-wrap{position:relative;min-width:0}
-    .plan-term{border-radius:16px;overflow:hidden;border:1px solid var(--line-2);background:linear-gradient(180deg,#0d1722,#070d14);box-shadow:0 30px 70px -34px rgba(0,0,0,.9)}
-    .plan-term .term-bar{height:42px}
-    .plan-term .term-body{padding:18px 18px 16px;font-size:12px;line-height:1.8;min-height:0;overflow-x:auto;white-space:pre}
-    .plan-foot{display:flex;align-items:center;gap:8px;padding:11px 18px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.4px;color:var(--ink-2);background:rgba(255,255,255,.015)}
-    .plan-foot .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);flex:none}
-
-    /* ---------- quickstart ---------- */
-    .quick-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:22px;align-items:start}
-    .quick-main{display:flex;flex-direction:column;gap:12px;min-width:0}
-    .quick-side{min-width:0}
-    .qstep{
-      position:relative;border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,rgba(15,24,35,.82),rgba(8,14,20,.88));overflow:hidden;
-    }
-    .qstep-head{display:flex;align-items:flex-start;gap:10px;padding:14px 86px 0 16px;min-height:40px}
-    .qstep-num{padding-top:3px}
-    .qstep-num{font-family:var(--mono);font-size:11px;color:var(--green);letter-spacing:.08em}
-    .qstep-title{font-family:var(--display);font-size:15px;font-weight:600;letter-spacing:-.01em}
-    .qstep-body{padding:9px 16px 15px}
-    .qcmd{display:block;margin:0;padding:0;font-family:var(--mono);font-size:11.9px;line-height:1.78;color:#c7d7e3;white-space:pre-wrap;overflow-wrap:anywhere}
-    .qcmd .c{color:#63798a}
-    .qcmd .g{color:var(--green)}
-    .copy-btn{
-      position:absolute;top:11px;right:11px;display:inline-flex;align-items:center;gap:6px;
-      height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line);
-      background:rgba(16,26,37,.9);font-family:var(--mono);font-size:11px;color:var(--ink-2);cursor:pointer;
-      transition:color .15s ease,border-color .15s ease,background .15s ease;
-    }
-    .copy-btn:hover{color:var(--ink);border-color:var(--line-2);background:var(--surface-2)}
-    .copy-btn svg{width:12px;height:12px}
-    .copy-btn.copied{color:var(--green);border-color:rgba(70,227,164,.35)}
-    .quick-side{display:flex;flex-direction:column;gap:14px}
-    .result-card{border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,rgba(15,24,35,.82),rgba(8,14,20,.88));padding:20px}
-    .result-card h3{font-family:var(--display);font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:12px}
-    .result-line{padding:12px 13px;border-radius:9px;background:rgba(4,9,14,.78);border:1px solid var(--line);font-family:var(--mono);font-size:11.6px;line-height:1.7;color:#c7d7e3;overflow-x:auto;white-space:pre;margin:0}
-    .result-line .g{color:var(--green)}
-    .result-line .a{color:var(--amber)}
-    .exit-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
-    .exit-row{display:flex;align-items:baseline;gap:10px;font-size:13.2px;color:var(--ink-2);line-height:1.45}
-    .exit-row code{flex:none;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid var(--line);background:rgba(160,190,212,.05);color:var(--ink)}
-    .exit-row code.e1{color:var(--amber);border-color:rgba(244,184,96,.26);background:var(--amber-soft)}
-    .exit-row code.e0{color:var(--green);border-color:rgba(70,227,164,.26);background:var(--green-soft)}
-    .link-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border:1px solid var(--line);border-radius:11px;background:rgba(11,18,26,.7);font-size:14px;font-weight:500;color:var(--ink);transition:border-color .15s ease,background .15s ease,transform .15s ease}
-    .link-card:hover{border-color:var(--line-2);background:rgba(16,26,37,.9);transform:translateY(-1px)}
-    .link-card span{display:block;margin-top:3px;color:var(--muted);font-family:var(--mono);font-size:11px;font-weight:400}
-    .link-card svg{width:15px;height:15px;color:var(--muted);flex:none}
-
-    /* ---------- footer ---------- */
-    .site-foot{border-top:1px solid var(--line);background:var(--bg-2);padding:56px 0 26px}
-    .foot-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,.7fr));gap:36px}
-    .foot-brand p{margin-top:14px;font-size:13.8px;color:var(--muted);line-height:1.6;max-width:34ch}
-    .foot-col h4{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:13px}
-    .foot-col li{margin-bottom:9px}
-    .foot-col a{font-size:14px;color:var(--ink-2);transition:color .15s ease}
-    .foot-col a:hover{color:var(--green)}
-    .foot-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11.2px;color:var(--muted)}
-    .foot-bottom a{color:var(--ink-2)}
-    .foot-bottom a:hover{color:var(--green)}
-
-    /* ---------- responsive ---------- */
-    @media (max-width:1080px){
-      .hero-inner{gap:38px;padding:64px 0 70px}
-      .pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .card-a,.card-b,.card-c,.card-d,.card-e,.card-f{grid-column:span 6}
-    }
-    @media (max-width:900px){
-      .nav-links{display:none}
-      .nav-toggle{display:inline-flex}
-      .nav-cta .btn{display:none}
-      .mobile-menu.open{
-        display:block;position:absolute;left:0;right:0;top:68px;
-        background:rgba(6,10,15,.97);border-bottom:1px solid var(--line);
-        backdrop-filter:blur(16px);padding:12px 24px 20px;
-      }
-      .mobile-menu a{display:block;padding:13px 4px;font-size:16px;color:var(--ink-2);border-bottom:1px solid rgba(160,190,212,.08)}
-      .mobile-menu a:last-child{border-bottom:0;color:var(--green)}
-      .hero-inner{grid-template-columns:minmax(0,1fr);gap:44px;min-height:0;padding:56px 0 64px}
-      .hero-copy{max-width:640px}
-      .hero-visual{max-width:640px}
-      .strip-grid{grid-template-columns:repeat(2,1fr)}
-      .strip-item:nth-child(3){border-left:0;padding-left:0}
-      .strip-item:nth-child(n+3){border-top:1px solid var(--line)}
-      .safety-grid{grid-template-columns:minmax(0,1fr);gap:36px}
-      .quick-grid{grid-template-columns:minmax(0,1fr)}
-      .files{grid-template-columns:minmax(0,1fr)}
-      .file-body{min-height:0}
-      .foot-grid{grid-template-columns:1fr 1fr}
-      .foot-brand{grid-column:1 / -1}
-    }
-    @media (max-width:680px){
-      .wrap{width:min(var(--wrap),100% - 32px)}
-      .mobile-menu.open{padding-inline:16px}
-      .hero-inner{padding:44px 0 52px}
-      .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
-      .fact, .fact:last-child{padding-right:0;margin-right:0;border-right:0}
-      .fact b{font-size:20px}
-      .section{padding:64px 0}
-      .section-head{margin-bottom:36px}
-      .pipeline{grid-template-columns:minmax(0,1fr)}
-      .bento{grid-template-columns:minmax(0,1fr)}
-      .card-a,.card-b,.card-c,.card-d,.card-e,.card-f{grid-column:1 / -1}
-      .card{padding:22px 20px}
-      .guard-list{grid-template-columns:1fr}
-      .strip-item{padding:17px 14px 17px 0}
-      .strip-item:nth-child(2){border-left:1px solid var(--line);padding-left:16px}
-      .strip-item:nth-child(4){border-left:1px solid var(--line);padding-left:16px}
-      .strip-item svg{display:none}
-      .foot-grid{grid-template-columns:1fr 1fr;gap:28px}
-      .term-body{padding:14px 15px 12px;min-height:430px;font-size:10.4px}
-      .term-report{padding:0 15px 15px}
-      .hero-note{font-size:10.8px;flex-wrap:wrap}
-      .plan-term .term-body{font-size:10.8px;padding:14px 14px 12px}
-      .plan-foot{font-size:10.6px;padding:10px 14px;flex-wrap:wrap}
-      .qcmd{font-size:11.2px}
-      .foot-bottom{font-size:10.6px}
-    }
-    @media (max-width:430px){
-      .term-extra{display:none}
-      .hero-actions .btn{width:100%}
-      .strip-grid{grid-template-columns:1fr 1fr}
-      .card-visual{margin-top:16px;padding-top:16px}
-      .file-body{padding:14px}
-      .guard-list{grid-template-columns:1fr}
-    }
-    @media (prefers-reduced-motion:reduce){
-      html{scroll-behavior:auto}
-      *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
-      .hero-enter{animation:none}
-      .term-cursor{animation:none}
-      .topology .link{animation:none}
-      .eyebrow .dot{animation:none}
-    }
-  </style>
+/* responsive */
+@media (max-width:1240px){
+  .mini-win{display:none}
+  .scope{width:min(1180px,94vw)}
+  .hero-strip-inner{flex-wrap:wrap;padding-block:12px;row-gap:10px}
+  .motion-toggle{margin-left:0;padding-left:0;border-left:0}
+}
+@media (max-width:900px) and (min-width:761px){
+  .scope{top:74px;width:108vw}
+  .hero-copy{margin-top:40vh}
+}
+@media (max-width:1080px){
+  .rule-list li{grid-template-columns:14px 176px minmax(0,1fr) 46px 42px;grid-template-areas:"mark id name sev res" "mark detail detail detail detail";row-gap:1px}
+  .summary-win{flex-basis:320px;width:320px;margin-left:14px}
+  .report-cols{grid-template-columns:1fr;row-gap:22px}
+  .report-col{padding:0 0 22px;border-left:0;border-bottom:1px solid rgba(10,10,12,.3)}
+  .report-col:last-child{padding-bottom:0;border-bottom:0}
+  .report-col .code{min-height:0}
+  .report-col-note{max-width:56ch}
+}
+@media (max-width:980px){
+  :root{--gutter:24px}
+  .nav-links,.nav-actions{display:none}
+  .nav-toggle{display:inline-flex;min-height:44px;padding:0 4px 0 12px}
+  .nav-inner .brand{min-height:44px;padding:10px 0}
+  .mobile-nav a.m-link{min-height:48px}
+  .mobile-nav .btn{min-height:46px}
+  .sec-head{grid-template-columns:1fr;row-gap:24px}
+  .lede{justify-self:start;max-width:620px;padding-bottom:0}
+  .audit-stage{display:block}
+  .summary-win{width:min(100%,420px);margin:-24px 0 0 auto;position:relative;z-index:2}
+  .duo,.pair,.remed-grid,.quick-grid{grid-template-columns:1fr;gap:34px}
+  .duo > :last-child{margin-top:0}
+  .cols-3{grid-template-columns:1fr}
+  .col{padding:18px 0;margin-right:0;border-right:0;border-bottom:1px solid var(--line)}
+  .col:last-child{border-bottom:0;padding-bottom:0}
+  .col p{max-width:62ch}
+  .alert-wrap{margin-top:32px;padding-right:0}
+  .alert-win{width:100%}
+}
+@media (max-width:760px){
+  .hero-stage{padding-top:74px;padding-bottom:22px}
+  .scope{top:58px;width:min(620px,112vw);opacity:.9}
+  .scope-tag{font-size:9.5px;gap:5px;padding:3px 5px}
+  .scope-tag--a{left:26px;top:11%}
+  .scope-tag--b{left:auto;right:26px;top:11%}
+  .scope-cmd{top:54%;font-size:11px;padding:6px 9px}
+  .hero-copy{margin-top:clamp(128px,22vh,196px)}
+  .hero h1{font-size:clamp(2.3rem,11.2vw,3.8rem);white-space:normal;max-width:100%;text-wrap:balance;line-height:.94}
+  .hero-sub{margin-top:20px;font-size:16.5px}
+  .hero-actions{margin-top:22px}
+  .hero-strip-inner{font-size:11px;gap:8px 18px;min-height:0;padding-block:14px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
+  .fact{padding-right:16px;margin-right:16px}
+  .fact:nth-child(2n){padding-right:0;margin-right:0;border-right:0}
+  .fact:nth-child(1),.fact:nth-child(2){padding-top:18px}
+  .fact strong{font-size:1.65rem}
+  .band-dots{padding:36px 0 48px}
+  .audit-win .win-body,.waiver-win .win-body,.drift-win .win-body,.scope-win .win-body,.plan-win .win-body,.alert-win .win-body{padding:14px 14px 16px}
+  .rule-list li{grid-template-columns:14px minmax(0,1fr) auto;grid-template-areas:"mark id res" "mark name name" "mark detail detail";column-gap:9px;padding:7px 0}
+  .r-sev{display:none}
+  .r-id{white-space:normal;overflow:visible;overflow-wrap:anywhere}
+  .waiver-list li{grid-template-columns:14px minmax(0,1fr) auto;grid-template-areas:"mark id res" "mark info info";gap:2px 9px}
+  .waiver-list .w-mark{grid-area:mark}
+  .waiver-list .w-id{grid-area:id;white-space:normal;overflow-wrap:anywhere}
+  .waiver-list .w-info{grid-area:info}
+  .waiver-list .w-res{grid-area:res}
+  .waiver-reason{grid-column:2 / -1}
+  .alert-cols{grid-template-columns:1fr;row-gap:18px}
+  .alert-col{padding:0;border-left:0}
+  .alert-col + .alert-col{padding-top:16px;border-top:1px solid rgba(251,251,248,.25)}
+  .plan-row{grid-template-columns:1fr;gap:5px}
+  .plan-state{justify-self:start}
+  .motion-toggle{min-height:44px;padding:8px 0}
+  .cmd-row{grid-template-columns:16px minmax(0,1fr) auto;gap:6px}
+  .cmd-code{white-space:nowrap;overflow-x:auto;font-size:11px}
+  .copy-btn{min-height:44px;padding:0 10px}
+  .audit-top,.waiver-top,.plan-top{align-items:flex-start}
+  .audit-cmd,.waiver-top .cmd,.plan-top .cmd{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.55}
+  .footer-inner{align-items:flex-start;flex-direction:column}
+  .footer .brand{min-height:44px;padding:10px 0}
+  .footer-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 0}
+}
+@media (max-width:460px){
+  :root{--gutter:18px}
+  .brand{font-size:18px}
+  .hero-actions{gap:10px}
+  .facts{grid-template-columns:1fr;row-gap:0}
+  .fact{padding:16px 0 18px;margin-right:0;border-right:0;border-bottom:1px solid var(--line)}
+  .fact:last-child{border-bottom:0}
+  .summary-win{margin-top:-18px}
+  .window-bar,.win-bar{font-size:10.5px}
+  .quick-win .win-body{padding:6px 12px 10px}
+  .copy-btn{padding:0 8px}
+  .report-col .code{font-size:10.8px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .scope-scan{display:none}
+  html.m-enter .hero [data-enter-item]{opacity:1!important;translate:none!important}
+}
+</style>
+<script>
+document.documentElement.classList.add('m-enter');
+addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){document.documentElement.classList.add('m-enter-done');});});
+setTimeout(function(){document.documentElement.classList.add('m-enter-done');},700);
+</script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-head">
-    <div class="wrap nav">
-      <a class="brand" href="#top" aria-label="sentinel-cfg home">
-        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="1" y="1" width="30" height="30" rx="9" fill="#0c1721" stroke="rgba(70,227,164,.45)"/>
-          <path d="M8.5 16.5l5 4.8L24 11.2" fill="none" stroke="#46e3a4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="24.2" cy="23.4" r="2.1" fill="#6fd6ff"/>
-        </svg>
-        <span class="brand-text">sentinel<span class="cfg">-cfg</span></span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#how-it-works">How it works</a>
-        <a href="#features">Features</a>
-        <a href="#reports">Reports</a>
-        <a href="#safety">Safety</a>
-        <a href="#quickstart">Quick start</a>
-      </nav>
-
-      <div class="nav-cta">
-        <a class="btn btn-ghost btn-sm" href="https://github.com/Jpiecks/sentinel-cfg" rel="noopener">
-          View on GitHub
-          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </a>
-        <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        </button>
-      </div>
-    </div>
-    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile">
-      <a href="#how-it-works">How it works</a>
-      <a href="#features">Features</a>
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="sentinel-cfg, back to top">
+      <svg class="brand-mark" viewBox="0 0 12 11" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><g fill="currentColor"><rect x="0" y="0" width="2" height="1"/><rect x="10" y="0" width="2" height="1"/><rect x="0" y="1" width="3" height="1"/><rect x="9" y="1" width="3" height="1"/><rect x="0" y="2" width="4" height="1"/><rect x="8" y="2" width="4" height="1"/><rect x="0" y="3" width="2" height="1"/><rect x="3" y="3" width="2" height="1"/><rect x="7" y="3" width="2" height="1"/><rect x="10" y="3" width="2" height="1"/><rect x="0" y="4" width="2" height="1"/><rect x="4" y="4" width="4" height="1"/><rect x="10" y="4" width="2" height="1"/><rect x="0" y="5" width="2" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="10" y="5" width="2" height="1"/><rect x="0" y="6" width="2" height="1"/><rect x="4" y="6" width="4" height="1"/><rect x="10" y="6" width="2" height="1"/><rect x="0" y="7" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="7" y="7" width="2" height="1"/><rect x="10" y="7" width="2" height="1"/><rect x="0" y="8" width="4" height="1"/><rect x="8" y="8" width="4" height="1"/><rect x="0" y="9" width="3" height="1"/><rect x="9" y="9" width="3" height="1"/><rect x="0" y="10" width="2" height="1"/><rect x="10" y="10" width="2" height="1"/></g></svg>
+      <span>sentinel-cfg</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#audit">Audit</a>
+      <a href="#rules">Rules</a>
+      <a href="#waivers">Waivers</a>
       <a href="#reports">Reports</a>
-      <a href="#safety">Safety</a>
-      <a href="#quickstart">Quick start</a>
-      <a href="https://github.com/Jpiecks/sentinel-cfg" rel="noopener">View on GitHub ↗</a>
+      <a href="#remediation">Remediation</a>
     </nav>
-  </header>
+    <div class="nav-actions">
+      <a class="nav-gh" href="https://github.com/Jpiecks/sentinel-cfg" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in new tab)</span> <span aria-hidden="true">↗</span></a>
+      <a class="btn btn--solid btn--sm" href="#quickstart"><svg class="px" aria-hidden="true"><use href="#i-term"/></svg>Run offline demo</a>
+    </div>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav"><span>Menu</span><span class="bars" aria-hidden="true"><i></i><i></i></span></button>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile" hidden>
+    <a class="m-link" href="#audit">Audit <span>01</span></a>
+    <a class="m-link" href="#rules">Rules <span>02</span></a>
+    <a class="m-link" href="#waivers">Waivers &amp; drift <span>03</span></a>
+    <a class="m-link" href="#reports">Reports <span>04</span></a>
+    <a class="m-link" href="#remediation">Remediation <span>05</span></a>
+    <a class="m-link" href="#quickstart">Quick start <span>06</span></a>
+    <a class="btn btn--solid" href="#quickstart"><svg class="px" aria-hidden="true"><use href="#i-term"/></svg>Run offline demo</a>
+  </nav>
+</header>
 
-  <main id="main">
-    <!-- ================= HERO ================= -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="wrap hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow hero-enter"><span class="dot" aria-hidden="true"></span>Open source · MIT · Python 3.10+</p>
-          <h1 id="hero-title" class="hero-enter hero-enter-2">Network config compliance <span class="grad">you can prove.</span></h1>
-          <p class="lede hero-enter hero-enter-3">
-            <strong>sentinel-cfg</strong> audits Cisco IOS, IOS-XE, IOS-XR and Arista EOS running-configs
-            against versioned YAML rules — offline or over SSH. Every run returns Rich tables,
-            JSON, Markdown and SARIF reports. Drift, waivers and overrides are tracked. Fixes
-            only ship when an allowlist approves them.
-          </p>
-          <div class="hero-actions hero-enter hero-enter-3">
-            <a class="btn btn-primary" href="#quickstart">
-              Run the offline demo
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h10M8.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-            <a class="btn btn-ghost" href="https://github.com/Jpiecks/sentinel-cfg/releases/tag/v1.0.0" rel="noopener">
-              Release v1.0.0
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </div>
-          <dl class="facts hero-enter hero-enter-3">
-            <div class="fact"><dt class="sr-only">Tests</dt><dd style="margin:0"><b>187</b><span>tests passing</span></dd></div>
-            <div class="fact"><dt class="sr-only">Report formats</dt><dd style="margin:0"><b>3</b><span>report formats</span></dd></div>
-            <div class="fact"><dt class="sr-only">Alert channels</dt><dd style="margin:0"><b>2</b><span>alert channels</span></dd></div>
-            <div class="fact"><dt class="sr-only">SSH writes in dry-run</dt><dd style="margin:0"><b>0</b><span>writes in dry-run</span></dd></div>
-          </dl>
-        </div>
+<main id="main">
+  <section class="hero" id="top" data-enter>
+    <div class="wrap hero-stage">
+      <div class="scope" aria-hidden="true" data-enter-item style="--d:0ms">
+        <img src="scope.svg" alt="" width="760" height="420">
+        <span class="scope-scan"></span>
+        <span class="scope-tag scope-tag--a"><i></i>access-sw-01 · COMPLIANT</span>
+        <span class="scope-tag scope-tag--b"><i></i>core-rtr-01 · 4 HIGH</span>
+        <span class="scope-cmd"><b></b><span class="dollar">$</span> sentinel-cfg --offline samples/</span>
+      </div>
 
-        <div class="hero-visual hero-enter hero-enter-2">
-          <svg class="topology" viewBox="0 0 640 560" fill="none" aria-hidden="true">
-            <path class="link" d="M70 96L210 60 420 92 566 44"/>
-            <path class="link" d="M70 96L44 300 150 470"/>
-            <path class="link" d="M210 60L300 250 420 92"/>
-            <path class="link" d="M300 250L566 300 566 44"/>
-            <path class="link" d="M300 250L150 470 470 500 566 300"/>
-            <path class="link" d="M44 300L170 210 300 250"/>
-            <circle class="halo" cx="300" cy="250" r="26"/>
-            <circle class="node g" cx="300" cy="250" r="7"/>
-            <circle class="node" cx="70" cy="96" r="5"/>
-            <circle class="node" cx="210" cy="60" r="4"/>
-            <circle class="node" cx="420" cy="92" r="5"/>
-            <circle class="node g" cx="566" cy="44" r="5"/>
-            <circle class="node" cx="44" cy="300" r="4"/>
-            <circle class="node" cx="150" cy="470" r="5"/>
-            <circle class="node" cx="566" cy="300" r="5"/>
-            <circle class="node" cx="470" cy="500" r="4"/>
-            <circle class="node" cx="170" cy="210" r="4"/>
-          </svg>
-
-          <div class="term" aria-label="Terminal demo: sentinel-cfg offline audit of two sample configs">
-            <div class="term-bar">
-              <div class="term-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="term-title">sentinel-cfg — offline audit</span>
-              <button class="term-replay" id="replayBtn" type="button" aria-label="Replay terminal demo">
-                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.55M13 2.5v2.8h-2.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                Replay
-              </button>
-            </div>
-            <div class="term-body" id="termBody" aria-hidden="true"><span class="ln"><span class="c-prompt">$</span> <span class="c-cmd" id="termCmd">python -m src.main --offline samples/</span></span>
-<span class="ln c-dim">──── sentinel-cfg · offline audit ────────────────────────</span>
-<span class="ln c-cyan">┌ <span class="c-b" style="color:var(--ink)">access-sw-01</span>  <span class="c-green c-b">COMPLIANT</span></span>
-<span class="ln">│ <span class="c-green">✓</span> CISCO-TELNET-01        HIGH    <span class="c-green">PASS</span></span>
-<span class="ln">│ <span class="c-green">✓</span> CISCO-NTP-01           HIGH    <span class="c-green">PASS</span></span>
-<span class="ln">│ <span class="c-green">✓</span> CISCO-ENABLE-SECRET-01 HIGH    <span class="c-green">PASS</span></span>
-<span class="ln">│ <span class="c-green">✓</span> CISCO-SSH-V2-01        HIGH    <span class="c-green">PASS</span></span>
-<span class="ln">│ <span class="c-green">✓</span> CISCO-PWD-ENCRYPT-01   MEDIUM  <span class="c-green">PASS</span></span>
-<span class="ln c-dim">└ score 100% · 5/5 rules passed · 1 skipped</span>
-<span class="ln c-cyan">┌ <span class="c-b" style="color:var(--ink)">core-rtr-01</span>  <span class="c-red c-b">NON-COMPLIANT (4 high)</span></span>
-<span class="ln">│ <span class="c-red">✗</span> CISCO-TELNET-01        HIGH    <span class="c-red">FAIL</span>  <span class="term-extra">found in line vty 0 4</span></span>
-<span class="ln">│ <span class="c-red">✗</span> CISCO-NTP-01           HIGH    <span class="c-red">FAIL</span>  <span class="term-extra">missing in top-level</span></span>
-<span class="ln">│ <span class="c-red">✗</span> CISCO-ENABLE-SECRET-01 HIGH    <span class="c-red">FAIL</span>  <span class="term-extra">missing in top-level</span></span>
-<span class="ln">│ <span class="c-red">✗</span> CISCO-SSH-V2-01        HIGH    <span class="c-red">FAIL</span>  <span class="term-extra">missing in top-level</span></span>
-<span class="ln">│ <span class="c-red">✗</span> CISCO-PWD-ENCRYPT-01   MEDIUM  <span class="c-red">FAIL</span>  <span class="term-extra">missing in top-level</span></span>
-<span class="ln c-dim">└ score 0% · 0/5 rules passed · 1 skipped</span>
-<span class="ln c-cyan">┌ <span class="c-b" style="color:var(--ink)">audit summary</span></span>
-<span class="ln">│ Devices <span class="c-b">1/2 compliant</span> · Rules <span class="c-b">5 passed / 5 failed</span></span>
-<span class="ln">│ Gate (--fail-on HIGH): <span class="c-red c-b">FAILED</span> — blocking findings</span>
-<span class="ln c-amber">└ exit code 1</span></div>
-            <div class="term-report is-hidden" id="termReport" aria-hidden="true">
-              <span class="file-chip"><b>✓</b> audit.json · 6 KB</span>
-              <span class="file-chip"><b>✓</b> audit.md · 3 KB</span>
-              <span class="file-chip"><b>✓</b> audit.sarif · 12 KB</span>
-            </div>
-          </div>
-          <p class="hero-note">
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.8l5 2v3.6c0 3.1-2.1 5.4-5 6.8-2.9-1.4-5-3.7-5-6.8V3.8l5-2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.7 8.1l1.6 1.6 3-3.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Real output from the bundled samples — no device, no credentials, no network.
-          </p>
+      <div class="mini-win" aria-hidden="true" data-enter-item style="--d:420ms">
+        <div class="mini-bar"><span class="dots"><i></i><i></i></span><span>audit status</span><span>1</span></div>
+        <div class="mini-body">
+          <span class="mini-k">Offline gate</span>
+          <strong class="mini-v">FAILED</strong>
+          <div class="mini-track"><i></i></div>
+          <div class="mini-foot"><span>1/2 compliant</span><span>exit code 1</span></div>
         </div>
       </div>
-    </section>
 
-    <!-- ================= STATS STRIP ================= -->
-    <div class="strip" aria-label="Project facts">
-      <div class="wrap strip-grid">
-        <div class="strip-item">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.6 10.3l2.2 2.2 4.6-4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <div><b>187 tests passing</b><span>pytest + mocked SSH in CI</span></div>
-        </div>
-        <div class="strip-item">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5.5 2.5h6l3.5 3.5v11h-9.5v-14.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.5 2.5v3.5H15M7.5 10h5M7.5 13h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <div><b>3 report formats</b><span>JSON · Markdown · SARIF 2.1.0</span></div>
-        </div>
-        <div class="strip-item">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.6a4.6 4.6 0 0 0-4.6 4.6v2.2l-1.5 2.8h12.2l-1.5-2.8V7.2A4.6 4.6 0 0 0 10 2.6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.2 15.2a1.9 1.9 0 0 0 3.6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <div><b>2 alert channels</b><span>Discord webhook · Telegram bot</span></div>
-        </div>
-        <div class="strip-item">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="4" y="8.5" width="12" height="8.5" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 8.5V6.8a3 3 0 0 1 6 0v1.7M10 11.8v2.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <div><b>0 writes in dry-run</b><span>no connection, no backup, no push</span></div>
+      <div class="hero-copy">
+        <h1 data-enter-item style="--d:100ms">Network config compliance.</h1>
+        <p class="hero-sub" data-enter-item style="--d:210ms">Audit Cisco IOS, IOS-XE, IOS-XR and Arista EOS running-configs against versioned YAML rules. The bundled offline audit fails at 50% with four HIGH findings on <code>core-rtr-01</code>.</p>
+        <div class="hero-actions" data-enter-item style="--d:320ms">
+          <a class="btn btn--solid" href="#quickstart"><svg class="px" aria-hidden="true"><use href="#i-term"/></svg>Run offline demo</a>
+          <a class="btn" href="https://github.com/Jpiecks/sentinel-cfg#readme" target="_blank" rel="noopener"><svg class="px" aria-hidden="true"><use href="#i-file"/></svg>Read the README<span class="sr-only"> (opens in new tab)</span></a>
         </div>
       </div>
     </div>
 
-    <!-- ================= PIPELINE ================= -->
-    <section class="section" id="how-it-works" aria-labelledby="how-title">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>How it works</p>
-          <h2 id="how-title">From YAML baseline to signed-off evidence.</h2>
-          <p>Four stages, one command. Run it in a pipeline, from a laptop against saved configs, or over SSH against a lab or production fleet.</p>
-        </div>
-
-        <div class="pipeline">
-          <article class="step">
-            <div class="step-top">
-              <span class="step-num">01 / COLLECT</span>
-              <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 3v9M6.5 8.5L10 12l3.5-3.5M4 16h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </div>
-            <h3>Read configs safely</h3>
-            <p>Audit files on disk, or collect over SSH with Netmiko. Live runs back up each config first and use a bounded thread pool.</p>
-            <div class="step-code"><span class="dim"># offline — no credentials</span>
-sentinel-cfg --offline samples/
-
-<span class="dim"># live fleet, 4 workers</span>
-sentinel-cfg --live --workers 4</div>
-          </article>
-
-          <article class="step">
-            <div class="step-top">
-              <span class="step-num">02 / CHECK</span>
-              <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5l6.5 3.4-6.5 3.4-6.5-3.4L10 2.5zM3.5 10L10 13.4 16.5 10M3.5 13.9L10 17.3l6.5-3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </div>
-            <h3>Evaluate real blocks</h3>
-            <p>An indentation-aware parser scopes rules to the right block — like only matching telnet inside <code class="inline">line vty</code>. Scoping, waivers and overrides apply per device.</p>
-            <div class="step-code"><span class="cy">line vty 0 4</span>
-  transport input telnet ssh <span class="bad">✗</span>
-  transport input ssh        <span class="ok">✓</span>
-<span class="amb">waivers.yaml</span>   → <span class="ok">WAIVED</span>
-<span class="amb">overrides.yaml</span> → <span class="ok">per-host</span></div>
-          </article>
-
-          <article class="step">
-            <div class="step-top">
-              <span class="step-num">03 / PROVE</span>
-              <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M5.5 2.5h6l3.5 3.5v11h-9.5v-14.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.5 2.5v3.5H15M7.5 10h5M7.5 13h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-            </div>
-            <h3>Ship the receipts</h3>
-            <p>Rich tables for humans, JSON for automation, Markdown for tickets and SARIF 2.1.0 for GitHub code scanning. Exit codes gate the pipeline.</p>
-            <div class="step-code"><span class="ok">audit.json</span>   <span class="dim">machine output</span>
-<span class="ok">audit.md</span>     <span class="dim">human report</span>
-<span class="ok">audit.sarif</span>  <span class="dim">code scanning</span>
-exit <span class="ok">0</span> pass · exit <span class="bad">1</span> findings
-exit <span class="amb">2</span> config or usage error</div>
-          </article>
-
-          <article class="step">
-            <div class="step-top">
-              <span class="step-num">04 / ACT</span>
-              <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5l6 2.3v4.3c0 3.7-2.5 6.5-6 8.1-3.5-1.6-6-4.4-6-8.1V4.8l6-2.3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.4 9.9l1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </div>
-            <h3>Alert or fix — carefully</h3>
-            <p>Notify Discord or Telegram when a device fails a HIGH rule. Or preview a fix with <code class="inline">--dry-run</code>; only allowlisted commands can ever be pushed.</p>
-            <div class="step-code"><span class="dim"># HIGH findings only</span>
-sentinel-cfg --live --notify
-
-<span class="amb">--dry-run</span> → preview only
-<span class="ok">--fix</span>     → backup · verify</div>
-          </article>
-        </div>
+    <div class="hero-strip">
+      <div class="wrap hero-strip-inner">
+        <span class="cap"><svg class="px" aria-hidden="true"><use href="#i-shield"/></svg>Cisco IOS · IOS-XE · IOS-XR</span>
+        <span class="cap"><svg class="px" aria-hidden="true"><use href="#i-branch"/></svg>Arista EOS</span>
+        <span class="cap"><svg class="px" aria-hidden="true"><use href="#i-term"/></svg>Offline files or SSH via Netmiko</span>
+        <span class="cap"><svg class="px" aria-hidden="true"><use href="#i-file"/></svg>JSON · Markdown · SARIF 2.1.0</span>
+        <span class="cap"><svg class="px" aria-hidden="true"><use href="#i-bell"/></svg>Discord and Telegram alerts</span>
+        <span class="cap"><svg class="px" aria-hidden="true"><use href="#i-check"/></svg>MIT licensed</span>
+        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Pause motion</button>
       </div>
-    </section>
-    <!-- ================= FEATURES ================= -->
-    <section class="section section-alt" id="features" aria-labelledby="features-title">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Features</p>
-          <h2 id="features-title">The parts that make an audit trustworthy.</h2>
-          <p>No opaque checks and no silent passes. Every rule, exception and skipped device is visible in the terminal and in every report.</p>
+    </div>
+  </section>
+
+  <section class="section" id="audit">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">01 / Offline audit</p>
+          <h2>The bundled audit fails its gate.</h2>
         </div>
-
-        <div class="bento">
-          <article class="card card-a">
-            <div class="card-head">
-              <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5l6.5 3.4-6.5 3.4-6.5-3.4L10 2.5zM3.5 10L10 13.4 16.5 10M3.5 13.9L10 17.3l6.5-3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <h3>Block-aware by design</h3>
-            </div>
-            <p>Configs are parsed into an indentation tree, not grepped as flat text. A rule can live inside <code class="inline">line vty</code> blocks, require the block to exist, and ignore banner text that only looks like config.</p>
-            <div class="card-visual">
-              <pre class="codeblock"><span class="c"># only matches inside matching blocks, never in banners</span>
-<span class="k">- id:</span> CISCO-TELNET-01
-  <span class="k">type:</span> must_not_contain
-  <span class="k">pattern:</span> <span class="s">'^\s*transport\s+input\s+[^\n]*\btelnet\b'</span>
-  <span class="k">scope:</span> <span class="s">'^line\s+vty'</span>        <span class="c"># block header regex</span>
-  <span class="k">require_block:</span> <span class="n">true</span>          <span class="c"># missing vty block = FAIL</span></pre>
-            </div>
-          </article>
-
-          <article class="card card-b">
-            <div class="card-head">
-              <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M3.5 5.5h8M14 5.5h2.5M3.5 10h2.5M8.5 10h8M3.5 14.5h8M14 14.5h2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12.5" cy="5.5" r="1.8" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="10" r="1.8" stroke="currentColor" stroke-width="1.5"/><circle cx="12.5" cy="14.5" r="1.8" stroke="currentColor" stroke-width="1.5"/></svg></span>
-              <h3>Scope to the right devices</h3>
-            </div>
-            <p>Rules carry optional <code class="inline">platform</code>, <code class="inline">role</code> and <code class="inline">exclude</code> globs. Devices that do not match get a visible SKIP — never a false pass or a false finding.</p>
-            <div class="card-visual">
-              <div class="scope-row">
-                <span class="tag"><b>platform:</b> cisco_ios, cisco_xe</span>
-                <span class="tag"><b>role:</b> access-*</span>
-                <span class="tag amber"><b>exclude:</b> lab-*</span>
-              </div>
-              <table class="scope-table">
-                <tbody>
-                  <tr><td>CISCO-XR-TELNET-01 on access-sw-01</td><td class="st-skip">SKIP · targets cisco_xr</td></tr>
-                  <tr><td>CISCO-TELNET-01 on core-rtr-01</td><td style="color:var(--red)">FAIL · telnet found</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </article>
-
-          <article class="card card-c">
-            <div class="card-head">
-              <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10.5" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.5v4.3l2.8 1.7M4.5 3.5l-1.8 1.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <h3>Waivers that expire on time</h3>
-            </div>
-            <p>Accepted risk is explicit: owner, reason and an expiry date. Waived findings stay visible, leave the gate and alert path, and return automatically once <code class="inline">expires</code> passes.</p>
-            <div class="card-visual">
-              <div class="waiver">
-                <div class="waiver-top"><span class="waiver-id">WAIVER-DEMO-01</span><span class="waiver-exp">expires 2027-03-31</span></div>
-                <div class="waiver-rule">CISCO-TELNET-01 <span>· core-rtr-01 · HIGH</span></div>
-                <div style="color:var(--muted)">"Telnet removed in change CHG-1042 during core refresh"</div>
-                <div style="color:var(--muted);font-size:10.5px">approved by Security Architecture</div>
-                <div class="waiver-foot"><span class="waiver-state">Gate PASSED</span><span style="color:var(--muted)">finding shown as WAIVED</span></div>
-              </div>
-            </div>
-          </article>
-
-          <article class="card card-d">
-            <div class="card-head">
-              <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M6 3.5v13M14 3.5v13M3.5 6l2.5-2.5L8.5 6M11.5 14l2.5 2.5 2.5-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <h3>Drift between backups</h3>
-            </div>
-            <p>Each live run stores a timestamped backup. The next run compares the two most recent configs line by line, so you see what changed — not just what is non-compliant today.</p>
-            <div class="card-visual">
-              <div class="diffcard"><span class="meta">+2 added / -2 removed lines · access-sw-01 since 20261217_090000</span>
-<span class="rem">- ntp server 192.0.2.11</span>
-<span class="rem">- spanning-tree portfast default</span>
-<span class="add">+ ntp server 192.0.2.12</span>
-<span class="add">+ ! spanning-tree portfast default</span></div>
-            </div>
-          </article>
-
-          <article class="card card-e">
-            <div class="card-head">
-              <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.6a4.6 4.6 0 0 0-4.6 4.6v2.2l-1.5 2.8h12.2l-1.5-2.8V7.2A4.6 4.6 0 0 0 10 2.6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8.2 15.2a1.9 1.9 0 0 0 3.6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-              <h3>Alerts where the team works</h3>
-            </div>
-            <p><code class="inline">--notify</code> fires only for HIGH findings. Configure Discord, Telegram, or both. Delivery failures never change the audit exit code, and tokens are scrubbed from errors.</p>
-            <div class="card-visual">
-              <div class="alert-stack">
-                <div class="alert">
-                  <span class="alert-ico d" aria-hidden="true">D</span>
-                  <div class="alert-body">
-                    <div class="alert-title">core-rtr-01 — 4 HIGH finding(s) <span>Discord embed</span></div>
-                    <div class="alert-text">4 HIGH finding(s) across 1 device(s) · 1/2 clean · score 50%</div>
-                  </div>
-                </div>
-                <div class="alert">
-                  <span class="alert-ico t" aria-hidden="true">T</span>
-                  <div class="alert-body">
-                    <div class="alert-title">Telegram bot <span>sendMessage</span></div>
-                    <div class="alert-text">sentinel-cfg: 4 HIGH finding(s) across 1 device(s)<br>[core-rtr-01] 4 HIGH finding(s)<br>- Telnet disabled (CISCO-TELNET-01)</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article class="card card-f">
-            <div class="card-head">
-              <span class="card-ico" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2.5l6 2.3v4.3c0 3.7-2.5 6.5-6 8.1-3.5-1.6-6-4.4-6-8.1V4.8l6-2.3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.4 9.9l1.8 1.8 3.4-3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <h3>Remediation with a default-deny gate</h3>
-            </div>
-            <p>Every fix command must match the platform allowlist — Cisco IOS/IOS-XE, IOS-XR, or Arista EOS — and survive the destructive-command guard. Commands with placeholders are marked MANUAL; one rejected line rejects that rule's whole block.</p>
-            <div class="card-visual">
-              <pre class="plan" style="background:rgba(4,9,14,.78);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:11.8px;line-height:1.8"><span class="cmd">core-rtr-01 · HIGH · Enable secret set</span>
-  <span class="ok">✓</span> <span class="cmd">enable secret 9 &lt;TYPE9_HASH&gt;</span>   <span class="manual">MANUAL · placeholder</span>
-  <span class="ok">✓</span> <span class="cmd">no enable password</span>            <span class="ok">ALLOWED</span>
-
-<span class="cmd">core-rtr-01 · HIGH · SSH version 2 only</span>
-  <span class="ok">✓</span> <span class="cmd">ip ssh version 2</span>               <span class="ok">ALLOWED</span>
-  <span class="note"># destructive commands such as reload, erase, no username are refused</span></pre>
-            </div>
-          </article>
-        </div>
+        <p class="lede">Two saved configs run through the rule set with no device and no network. <code>access-sw-01</code> passes all five of its rules. <code>core-rtr-01</code> fails five, four of them HIGH. The command exits 1.</p>
       </div>
-    </section>
 
-    <!-- ================= REPORTS ================= -->
-    <section class="section" id="reports" aria-labelledby="reports-title">
+      <div class="facts">
+        <div class="fact"><strong>1/2</strong><span class="fact-label">devices compliant</span><span class="fact-sub">access-sw-01 at 100%, core-rtr-01 at 0%</span></div>
+        <div class="fact"><strong>5/10</strong><span class="fact-label">rules passed</span><span class="fact-sub">5 failed, 2 skipped by platform selector</span></div>
+        <div class="fact"><strong>4 HIGH · 1 MEDIUM</strong><span class="fact-label">findings on core-rtr-01</span><span class="fact-sub">0 LOW findings</span></div>
+        <div class="fact"><strong>exit 1</strong><span class="fact-label">gate failed at --fail-on HIGH</span><span class="fact-sub">0 clears the gate, 2 is a usage or config error</span></div>
+      </div>
+    </div>
+
+    <div class="band-dots">
       <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Reports</p>
-          <h2 id="reports-title">One audit, three receipts.</h2>
-          <p>Same findings, three formats — choose the one each audience needs. Add <code class="inline">--report</code> and <code class="inline">--sarif</code> to any run.</p>
-        </div>
-
-        <div class="files">
-          <article class="file">
-            <div class="file-bar"><span class="file-ext">JSON</span><span>audit_20261218_185047.json</span></div>
-            <div class="file-body">
-<pre class="json-preview">{
-  <span class="key">"schema_version"</span>: <span class="num">1</span>,
-  <span class="key">"mode"</span>: <span class="str">"offline audit"</span>,
-  <span class="key">"summary"</span>: {
-    <span class="key">"devices"</span>: <span class="num">2</span>,
-    <span class="key">"compliant_devices"</span>: <span class="num">1</span>,
-    <span class="key">"rules_failed"</span>: <span class="num">5</span>,
-    <span class="key">"high_findings"</span>: <span class="num">4</span>,
-    <span class="key">"exit_code"</span>: <span class="num">1</span>
-  },
-  <span class="key">"devices"</span>: [ … ],
-  <span class="key">"drift"</span>: { … },
-  <span class="key">"manual_fix_needed"</span>: [ … ],
-  <span class="key">"expired_waivers"</span>: []
-}</pre>
-            </div>
-            <p class="file-desc">Schema-versioned machine output for SIEM, dashboards and custom quality gates.</p>
-          </article>
-
-          <article class="file">
-            <div class="file-bar"><span class="file-ext md">MD</span><span>audit_20261218_185047.md</span></div>
-            <div class="file-body">
-              <div class="md-preview">
-                <h4>Compliance audit - 2026-12-18T18:50:47</h4>
-                <div class="md-meta">
-                  <span class="pill bad">Result: FAIL</span>
-                  <span class="pill">offline audit</span>
-                  <span class="pill">--fail-on HIGH</span>
+        <div class="audit-stage">
+            <article class="win win--blue audit-win" data-ui>
+              <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">audit — offline samples/</span><span class="win-num">1</span></div>
+              <div class="win-body">
+                <div class="audit-top">
+                  <span class="audit-cmd"><span class="dollar">$</span>python -m src.main --offline samples/</span>
+                  <span class="chip chip--fail">exit 1</span>
                 </div>
-                <table class="md-table">
-                  <tbody>
-                    <tr><td>Devices audited</td><td>2</td></tr>
-                    <tr><td>Compliant</td><td>1</td></tr>
-                    <tr><td>Non-compliant</td><td>1</td></tr>
-                    <tr><td>Rules skipped</td><td>2</td></tr>
-                    <tr><td>Rules</td><td>5/10 passed</td></tr>
-                    <tr><td>Score</td><td>50%</td></tr>
-                    <tr><td>Findings</td><td>4 HIGH · 1 MEDIUM</td></tr>
-                    <tr><td>Exit code</td><td>1</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-            <p class="file-desc">Readable report with summary tables, findings, remediation, waived items and expired-waiver warnings.</p>
-          </article>
 
-          <article class="file">
-            <div class="file-bar"><span class="file-ext sarif">SARIF</span><span>audit.sarif</span></div>
-            <div class="file-body">
-<pre class="json-preview">{
-  <span class="key">"ruleId"</span>: <span class="str">"CISCO-TELNET-01"</span>,
-  <span class="key">"level"</span>: <span class="str">"error"</span>,
-  <span class="key">"message"</span>: {
-    <span class="key">"text"</span>: <span class="str">"[core-rtr-01] Telnet disabled: found in line vty 0 4"</span>
-  },
-  <span class="key">"locations"</span>: [{
-    <span class="key">"physicalLocation"</span>: {
-      <span class="key">"artifactLocation"</span>: {
-        <span class="key">"uri"</span>: <span class="str">"samples/core-rtr-01.cfg"</span>
-      }
-    }
-  }],
-  <span class="key">"partialFingerprints"</span>: {
-    <span class="key">"sentinelCfg/v1"</span>: <span class="str">"2f0c34691aa8aece"</span>
+                <div class="dev dev-pass">
+                  <div class="dev-head"><span class="dev-name">access-sw-01</span><span class="dev-verdict">COMPLIANT · 5/5 rules · score 100%</span></div>
+                  <ul class="rule-list">
+                    <li class="pass"><span class="r-mark">✓</span><span class="r-id">CISCO-TELNET-01</span><span class="r-name">Telnet disabled</span><span class="r-sev">HIGH</span><span class="r-res">PASS</span><span class="r-detail">not present in 2 line vty block(s)</span></li>
+                    <li class="pass"><span class="r-mark">✓</span><span class="r-id">CISCO-NTP-01</span><span class="r-name">NTP server configured</span><span class="r-sev">HIGH</span><span class="r-res">PASS</span><span class="r-detail">found in &lt;global&gt;</span></li>
+                    <li class="pass"><span class="r-mark">✓</span><span class="r-id">CISCO-ENABLE-SECRET-01</span><span class="r-name">Enable secret set</span><span class="r-sev">HIGH</span><span class="r-res">PASS</span><span class="r-detail">found in &lt;global&gt;</span></li>
+                    <li class="pass"><span class="r-mark">✓</span><span class="r-id">CISCO-SSH-V2-01</span><span class="r-name">SSH version 2 only</span><span class="r-sev">HIGH</span><span class="r-res">PASS</span><span class="r-detail">found in &lt;global&gt;</span></li>
+                    <li class="pass"><span class="r-mark">✓</span><span class="r-id">CISCO-PWD-ENCRYPT-01</span><span class="r-name">Password encryption service enabled</span><span class="r-sev">MEDIUM</span><span class="r-res">PASS</span><span class="r-detail">found in &lt;global&gt;</span></li>
+                    <li class="skip"><span class="r-mark">·</span><span class="r-id">CISCO-XR-TELNET-01</span><span class="r-name">Telnet server disabled (IOS XR)</span><span class="r-sev">HIGH</span><span class="r-res">SKIP</span><span class="r-detail">not applicable (platform/role unknown); rule targets platform=cisco_xr</span></li>
+                  </ul>
+                </div>
+
+                <div class="dev dev-fail">
+                  <div class="dev-head"><span class="dev-name">core-rtr-01</span><span class="dev-verdict">NON-COMPLIANT (4 high) · 0/5 rules · score 0%</span></div>
+                  <ul class="rule-list">
+                    <li class="fail"><span class="r-mark">✗</span><span class="r-id">CISCO-TELNET-01</span><span class="r-name">Telnet disabled</span><span class="r-sev">HIGH</span><span class="r-res">FAIL</span><span class="r-detail">found in line vty 0 4</span></li>
+                    <li class="fail"><span class="r-mark">✗</span><span class="r-id">CISCO-NTP-01</span><span class="r-name">NTP server configured</span><span class="r-sev">HIGH</span><span class="r-res">FAIL</span><span class="r-detail">missing in top-level (expected ntp server &lt;ip&gt;)</span></li>
+                    <li class="fail"><span class="r-mark">✗</span><span class="r-id">CISCO-ENABLE-SECRET-01</span><span class="r-name">Enable secret set</span><span class="r-sev">HIGH</span><span class="r-res">FAIL</span><span class="r-detail">missing in top-level (expected enable secret &lt;hash&gt;)</span></li>
+                    <li class="fail"><span class="r-mark">✗</span><span class="r-id">CISCO-SSH-V2-01</span><span class="r-name">SSH version 2 only</span><span class="r-sev">HIGH</span><span class="r-res">FAIL</span><span class="r-detail">missing in top-level (expected ip ssh version 2)</span></li>
+                    <li class="fail"><span class="r-mark">✗</span><span class="r-id">CISCO-PWD-ENCRYPT-01</span><span class="r-name">Password encryption service enabled</span><span class="r-sev">MEDIUM</span><span class="r-res">FAIL</span><span class="r-detail">missing in top-level (expected service password-encryption)</span></li>
+                    <li class="skip"><span class="r-mark">·</span><span class="r-id">CISCO-XR-TELNET-01</span><span class="r-name">Telnet server disabled (IOS XR)</span><span class="r-sev">HIGH</span><span class="r-res">SKIP</span><span class="r-detail">not applicable (platform/role unknown); rule targets platform=cisco_xr</span></li>
+                  </ul>
+                </div>
+
+                <div class="audit-foot">
+                  <span><strong>Devices</strong> 1/2 compliant</span>
+                  <span><strong>Rules</strong> 5 passed · 5 failed · 2 skipped</span>
+                  <span><strong>Score</strong> 50% (weighted 50%)</span>
+                  <span class="gate-fail">Gate --fail-on HIGH: FAILED</span>
+                </div>
+              </div>
+            </article>
+
+            <aside class="win win--gray summary-win" data-ui aria-label="Excerpt from the generated JSON report">
+              <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">reports/audit_20261218_185047.json</span><span class="win-num">2</span></div>
+              <div class="win-body">
+                <div class="summary-lead"><strong>FAIL</strong><span>schema v1<br>offline audit · HIGH</span></div>
+<pre class="code" tabindex="0" aria-label="JSON report excerpt">{
+  <span class="j-key">"schema_version"</span>: <span class="j-num">1</span>,
+  <span class="j-key">"mode"</span>: <span class="j-key">"offline audit"</span>,
+  <span class="j-key">"fail_on"</span>: <span class="j-key">"HIGH"</span>,
+  <span class="j-key">"summary"</span>: {
+    <span class="j-key">"devices"</span>: <span class="j-num">2</span>,
+    <span class="j-key">"compliant_devices"</span>: <span class="j-num">1</span>,
+    <span class="j-key">"rules_passed"</span>: <span class="j-num">5</span>,
+    <span class="j-key">"rules_failed"</span>: <span class="j-num">5</span>,
+    <span class="j-key">"rules_skipped"</span>: <span class="j-num">2</span>,
+    <span class="j-key">"score"</span>: <span class="j-num">50</span>,
+    <span class="j-key">"exit_code"</span>: <span class="j-num">1</span>,
+    <span class="j-key">"high_findings"</span>: <span class="j-num">4</span>,
+    <span class="j-key">"medium_findings"</span>: <span class="j-num">1</span>
   }
 }</pre>
-            </div>
-            <p class="file-desc">SARIF 2.1.0 for GitHub code scanning. Waived findings carry an accepted suppression, with stable fingerprints.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= SAFETY ================= -->
-    <section class="section section-alt" id="safety" aria-labelledby="safety-title">
-      <div class="wrap safety-grid">
-        <div class="safety-copy">
-          <p class="eyebrow"><span class="dot" aria-hidden="true" style="background:var(--amber);box-shadow:0 0 0 4px rgba(244,184,96,.14)"></span>Guardrails</p>
-          <h2 id="safety-title">Fixes that stop at the guardrail.</h2>
-          <p>Rules carry the exact commands that fix them, but <code class="inline">--fix</code> is default-deny. Nothing touches a device unless it passes every check and a pre-change backup already exists.</p>
-          <ul class="guards">
-            <li class="guard">
-              <span class="guard-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M2.5 8s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4S2.5 8 2.5 8z" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="1.7" stroke="currentColor" stroke-width="1.4"/></svg></span>
-              <div><b>Dry-run previews everything</b><span><code class="inline">--fix --dry-run</code> prints the per-device plan and opens no connection, writes no backup and pushes nothing.</span></div>
-            </li>
-            <li class="guard">
-              <span class="guard-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 1.8l5 2v3.6c0 3.1-2.1 5.4-5 6.8-2.9-1.4-5-3.7-5-6.8V3.8l5-2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
-              <div><b>Placeholder guard</b><span>Commands containing <code class="inline">&lt;TYPE9_HASH&gt;</code>-style tokens are marked MANUAL and never pushed.</span></div>
-            </li>
-            <li class="guard">
-              <span class="guard-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="11.5" r="1.6" stroke="currentColor" stroke-width="1.3"/></svg></span>
-              <div><b>Per-platform allowlists</b><span>Cisco IOS/IOS-XE, Cisco IOS-XR and Arista EOS each have their own approved command set. Everything else is rejected.</span></div>
-            </li>
-            <li class="guard">
-              <span class="guard-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2v20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" transform="translate(0 -4)"/><path d="M4.5 8l2.2 2.3L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/></svg></span>
-              <div><b>All-or-nothing, then verify</b><span>One rejected command rejects that rule's whole block. After a real fix the config is re-read and re-audited.</span></div>
-            </li>
-          </ul>
-        </div>
-
-        <div class="plan-wrap">
-          <div class="plan-term" aria-label="Example remediation plan with allowlisted and manual commands">
-            <div class="term-bar">
-              <div class="term-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="term-title">sentinel-cfg — remediation plan</span>
-            </div>
-            <div class="term-body plan" style="background:transparent;border:0;border-radius:0;padding:18px 18px 16px;margin:0;white-space:pre"><span class="c-cyan c-b">core-rtr-01 · HIGH · Telnet disabled</span> <span class="c-dim">(CISCO-TELNET-01)</span>
-<span class="c-dim">  ▸</span> configure terminal           <span class="c-green">[ALLOWED]</span>
-<span class="c-dim">  ▸</span> line vty 0 15                <span class="c-green">[ALLOWED]</span>
-<span class="c-dim">  ▸</span> transport input ssh          <span class="c-green">[ALLOWED]</span>
-<span class="c-dim">  ▸</span> end                          <span class="c-green">[ALLOWED]</span>
-<span class="c-dim">  ▸</span> write memory                 <span class="c-green">[ALLOWED]</span>
-
-<span class="c-cyan c-b">core-rtr-01 · HIGH · Enable secret set</span> <span class="c-dim">(CISCO-ENABLE-SECRET-01)</span>
-<span class="c-dim">  ▸</span> enable secret 9 &lt;TYPE9_HASH&gt;  <span class="c-amber">[MANUAL]</span>  <span class="c-dim">placeholder</span>
-<span class="c-dim">  ▸</span> no enable password           <span class="c-green">[ALLOWED]</span>
-<span class="c-dim">  ▸</span> end                          <span class="c-green">[ALLOWED]</span>
-
-<span class="c-dim"># preview only — nothing pushed, no backup written</span>
-<span class="c-prompt">$</span> sentinel-cfg --live --fix --dry-run</div>
-            <div class="plan-foot"><span class="dot" aria-hidden="true"></span>Real runs: backup → push → verify → re-audit · <span style="color:var(--green)">--workers 4</span></div>
+              </div>
+            </aside>
           </div>
         </div>
       </div>
-    </section>
-    <!-- ================= QUICK START ================= -->
-    <section class="section" id="quickstart" aria-labelledby="quick-title">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Quick start</p>
-          <h2 id="quick-title">Run the bundled audit in under a minute.</h2>
-          <p>No lab, no credentials and no network. The repository ships two synthetic configs: one compliant switch and one deliberately non-compliant router.</p>
-        </div>
+  </section>
 
-        <div class="quick-grid">
-          <div class="quick-main">
-            <div class="qstep">
-              <div class="qstep-head"><span class="qstep-num">1</span><span class="qstep-title">Clone and install</span></div>
-              <div class="qstep-body">
-                <code class="qcmd" id="cmd1">git clone https://github.com/Jpiecks/sentinel-cfg.git
-cd sentinel-cfg
-python -m venv .venv
-# Windows: .venv\Scripts\Activate.ps1 · macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt</code>
-                <button class="copy-btn" type="button" data-copy="cmd1" aria-label="Copy install commands">
-                  <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 4.5v-1a1 1 0 0 0-1-1h-5a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1" stroke="currentColor" stroke-width="1.3"/></svg>
-                  <span class="copy-label">Copy</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="qstep">
-              <div class="qstep-head"><span class="qstep-num">2</span><span class="qstep-title">Run the offline audit</span></div>
-              <div class="qstep-body">
-                <code class="qcmd" id="cmd2">python -m src.main --offline samples/</code>
-                <button class="copy-btn" type="button" data-copy="cmd2" aria-label="Copy audit command">
-                  <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 4.5v-1a1 1 0 0 0-1-1h-5a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1" stroke="currentColor" stroke-width="1.3"/></svg>
-                  <span class="copy-label">Copy</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="qstep">
-              <div class="qstep-head"><span class="qstep-num">3</span><span class="qstep-title">Emit JSON, Markdown and SARIF</span></div>
-              <div class="qstep-body">
-                <code class="qcmd" id="cmd3">python -m src.main --offline samples/ --report --sarif reports/audit.sarif</code>
-                <button class="copy-btn" type="button" data-copy="cmd3" aria-label="Copy report command">
-                  <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><rect x="4.5" y="4.5" width="7" height="7" rx="1.4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 4.5v-1a1 1 0 0 0-1-1h-5a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1" stroke="currentColor" stroke-width="1.3"/></svg>
-                  <span class="copy-label">Copy</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="quick-side">
-            <div class="result-card">
-              <h3>What the demo should show</h3>
-              <pre class="result-line"><span class="g">$</span> python -m src.main --offline samples/ --quiet
-1/2 compliant · 5/10 rules passed (2 skipped) · 50%</pre>
-              <div class="exit-list">
-                <div class="exit-row"><code class="e0">0</code><span>all applicable rules pass, or findings sit below the gate</span></div>
-                <div class="exit-row"><code class="e1">1</code><span>blocking findings — the bundled non-compliant sample exits 1 by design</span></div>
-                <div class="exit-row"><code>2</code><span>usage, configuration or collection error</span></div>
-              </div>
-            </div>
-
-            <a class="link-card" href="https://github.com/Jpiecks/sentinel-cfg#readme" rel="noopener">
-              <div>Read the full README <span>CLI reference · rules · waivers · overrides</span></div>
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-            <a class="link-card" href="https://github.com/Jpiecks/sentinel-cfg/releases/tag/v1.0.0" rel="noopener">
-              <div>v1.0.0 release notes <span>Highlights · security · verification</span></div>
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-            <a class="link-card" href="https://github.com/Jpiecks/sentinel-cfg/issues" rel="noopener">
-              <div>Report an issue <span>GitHub Issues</span></div>
-              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-foot">
+  <section class="section" id="rules">
     <div class="wrap">
-      <div class="foot-grid">
-        <div class="foot-brand">
-          <a class="brand" href="#top" aria-label="sentinel-cfg home">
-            <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-              <rect x="1" y="1" width="30" height="30" rx="9" fill="#0c1721" stroke="rgba(70,227,164,.45)"/>
-              <path d="M8.5 16.5l5 4.8L24 11.2" fill="none" stroke="#46e3a4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="24.2" cy="23.4" r="2.1" fill="#6fd6ff"/>
-            </svg>
-            <span class="brand-text">sentinel<span class="cfg">-cfg</span></span>
-          </a>
-          <p>Compliance-as-code for network device configurations. Audit, diff, alert and safely remediate — with evidence on every run.</p>
+      <div class="sec-head">
+        <div>
+          <p class="kicker">02 / Rules and scope</p>
+          <h2>Rules apply to the right block.</h2>
         </div>
-        <div class="foot-col">
-          <h4>Project</h4>
-          <ul>
-            <li><a href="https://github.com/Jpiecks/sentinel-cfg" rel="noopener">GitHub</a></li>
-            <li><a href="https://github.com/Jpiecks/sentinel-cfg/releases" rel="noopener">Releases</a></li>
-            <li><a href="https://github.com/Jpiecks/sentinel-cfg/issues" rel="noopener">Issues</a></li>
-            <li><a href="https://github.com/Jpiecks/sentinel-cfg/actions" rel="noopener">CI runs</a></li>
-          </ul>
+        <p class="lede">Rules are versioned YAML. A regex can run against the whole config, one top-level line, or only inside blocks that match a scope, so comments and banners cannot fake a pass.</p>
+      </div>
+
+      <div class="cols-3">
+        <div class="col">
+          <h3><svg class="px" aria-hidden="true"><use href="#i-branch"/></svg>Block scope</h3>
+          <p><code>scope: '^line\s+vty'</code> evaluates a rule inside matching blocks only. With <code>require_block: true</code>, a missing block fails.</p>
         </div>
-        <div class="foot-col">
-          <h4>Read</h4>
-          <ul>
-            <li><a href="https://github.com/Jpiecks/sentinel-cfg#readme" rel="noopener">README</a></li>
-            <li><a href="#how-it-works">How it works</a></li>
-            <li><a href="https://github.com/Jpiecks/sentinel-cfg#security-notice" rel="noopener">Security notice</a></li>
-            <li><a href="https://github.com/Jpiecks/sentinel-cfg/blob/main/LICENSE" rel="noopener">MIT license</a></li>
-          </ul>
+        <div class="col">
+          <h3><svg class="px" aria-hidden="true"><use href="#i-shield"/></svg>Device selectors</h3>
+          <p><code>platform</code>, <code>role</code> and <code>exclude</code> globs turn non-matching rules into SKIP. Skipped rules stay out of the score, alerts and remediation.</p>
         </div>
-        <div class="foot-col">
-          <h4>Built with</h4>
-          <ul>
-            <li><a href="https://www.python.org/" rel="noopener">Python 3.10+</a></li>
-            <li><a href="https://github.com/ktbyers/netmiko" rel="noopener">Netmiko</a></li>
-            <li><a href="https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html" rel="noopener">SARIF 2.1.0</a></li>
-            <li><a href="https://rich.readthedocs.io/" rel="noopener">Rich</a></li>
-          </ul>
+        <div class="col">
+          <h3><svg class="px" aria-hidden="true"><use href="#i-file"/></svg>Per-host overrides</h3>
+          <p><code>configs/overrides.yaml</code> changes a pattern, severity or remediation for matching hosts while the rule ID stays the same.</p>
         </div>
       </div>
-      <div class="foot-bottom">
-        <span>MIT © 2026 sentinel-cfg contributors</span>
-        <span>Bundled sample configs are synthetic · no real credentials.</span>
-        <a href="#top">Back to top ↑</a>
+
+      <div class="duo">
+        <article class="win win--gray rule-win" data-ui aria-label="Excerpt from the telnet rule in compliance_rules.yaml">
+          <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">configs/compliance_rules.yaml</span><span class="win-num">3</span></div>
+          <div class="win-body">
+<pre class="yamlsnip" tabindex="0" aria-label="YAML rule excerpt"><span class="y-com"># evaluated inside matching vty blocks only</span>
+- <span class="y-key">id</span>: CISCO-TELNET-01
+  <span class="y-key">name</span>: Telnet disabled
+  <span class="y-key">severity</span>: HIGH
+  <span class="y-key">type</span>: must_not_contain
+  <span class="y-key">pattern</span>: '^\s*transport\s+input\s+[^\n]*\btelnet\b'
+  <span class="y-hl">scope: '^line\s+vty'</span>
+  <span class="y-hl">require_block: true</span>
+  <span class="y-key">remediation</span>:
+    - configure terminal
+    - line vty 0 15
+    - transport input ssh</pre>
+          </div>
+        </article>
+
+        <article class="win win--blue scope-win" data-ui aria-label="How CISCO-TELNET-01 is evaluated inside line vty blocks for both sample devices">
+          <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">scope '^line\s+vty' — CISCO-TELNET-01</span><span class="win-num">4</span></div>
+          <div class="win-body">
+            <div class="scope-intro"><span><strong>CISCO-TELNET-01</strong> · must_not_contain telnet</span><span>checked per matching block</span></div>
+            <div class="scope-block scope-fail">
+              <div class="sb-head"><span>core-rtr-01 · line vty 0 4</span><span class="chip chip--fail">FAIL</span></div>
+<pre>line vty 0 4
+  password DEMO_ONLY_WEAK
+  login
+<span class="hl-fail">  transport input telnet ssh</span></pre>
+              <p class="sb-note">matched inside line vty 0 4</p>
+            </div>
+            <div class="scope-block scope-pass">
+              <div class="sb-head"><span>access-sw-01 · line vty 0 4 and 5 15</span><span class="chip chip--pass">PASS</span></div>
+<pre>line vty 0 4
+  login local
+<span class="hl-pass">  transport input ssh</span>
+line vty 5 15
+  login local
+  transport input ssh</pre>
+              <p class="sb-note">not present in 2 line vty block(s)</p>
+            </div>
+          </div>
+        </article>
       </div>
     </div>
-  </footer>
+  </section>
 
-  <script>
-    (function () {
-      "use strict";
+  <section class="section" id="waivers">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">03 / Waivers and drift</p>
+          <h2>Risk gets an owner and an expiry date.</h2>
+        </div>
+        <p class="lede">A waiver turns a failing rule into WAIVED until its expiry date. When the date passes, the finding returns. Drift compares each device with its previous backup and prints the lines that changed.</p>
+      </div>
 
-      /* ---------- mobile navigation ---------- */
-      var toggle = document.querySelector(".nav-toggle");
-      var menu = document.getElementById("mobile-menu");
-      if (toggle && menu) {
-        var setMenu = function (open) {
-          menu.classList.toggle("open", open);
-          toggle.setAttribute("aria-expanded", String(open));
-          toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-        };
-        toggle.addEventListener("click", function () {
-          setMenu(!menu.classList.contains("open"));
-        });
-        menu.addEventListener("click", function (event) {
-          if (event.target.closest("a")) setMenu(false);
-        });
-        document.addEventListener("keydown", function (event) {
-          if (event.key === "Escape" && menu.classList.contains("open")) {
-            setMenu(false);
-            toggle.focus();
-          }
-        });
+      <div class="pair">
+        <article class="win win--blue waiver-win" data-ui aria-label="Offline audit with four demo waivers applied">
+          <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">audit — waivers applied</span><span class="win-num">5</span></div>
+          <div class="win-body">
+            <div class="waiver-top">
+              <span class="cmd"><span class="dollar" style="color:var(--aqua);margin-right:6px">$</span>python -m src.main --offline samples/ --waivers waivers.yaml</span>
+              <span class="chip chip--pass">exit 0</span>
+            </div>
+            <div class="waiver-dev"><span class="dev-name">core-rtr-01</span></div>
+            <ul class="waiver-list">
+              <li class="waived"><span class="w-mark">~</span><span class="w-id">CISCO-TELNET-01</span><span class="w-info">WAIVER-DEMO-01 · HIGH · expires 2027-03-31</span><span class="w-res">WAIVED</span><span class="waiver-reason">reason: Telnet removed in change CHG-1042 during core refresh · approved by Security Architecture</span></li>
+              <li class="waived"><span class="w-mark">~</span><span class="w-id">CISCO-NTP-01</span><span class="w-info">WAIVER-DEMO-02 · HIGH · expires 2027-03-31</span><span class="w-res">WAIVED</span><span class="waiver-reason">reason: NTP servers cut over after firewall change CHG-1043</span></li>
+              <li class="waived"><span class="w-mark">~</span><span class="w-id">CISCO-ENABLE-SECRET-01</span><span class="w-info">WAIVER-DEMO-03 · HIGH · expires 2027-03-31</span><span class="w-res">WAIVED</span></li>
+              <li class="waived"><span class="w-mark">~</span><span class="w-id">CISCO-SSH-V2-01</span><span class="w-info">WAIVER-DEMO-04 · HIGH · expires 2027-03-31</span><span class="w-res">WAIVED</span></li>
+              <li class="failed"><span class="w-mark">✗</span><span class="w-id">CISCO-PWD-ENCRYPT-01</span><span class="w-info">MEDIUM · missing in top-level</span><span class="w-res">FAIL</span></li>
+              <li class="skipped"><span class="w-mark">·</span><span class="w-id">CISCO-XR-TELNET-01</span><span class="w-info">HIGH · not applicable to this device</span><span class="w-res">SKIP</span></li>
+            </ul>
+            <div class="waiver-foot">
+              <span><strong>Devices</strong> 1/2 compliant · <strong>Rules</strong> 5 passed / 1 failed / 2 skipped / 4 waived · <strong>Score</strong> 83% (weighted 88%)</span>
+              <span class="chips"><span class="chip chip--pass">Gate --fail-on HIGH: PASSED</span></span>
+            </div>
+          </div>
+        </article>
+
+        <article class="win win--gray drift-win" data-ui aria-label="Config drift between two backups of access-sw-01">
+          <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">drift — access-sw-01</span><span class="win-num">6</span></div>
+          <div class="win-body">
+            <div class="drift-head">
+              <span>since 20261217_090000</span>
+              <span class="drift-stat"><b class="add">+2</b><b class="del">-2</b></span>
+            </div>
+            <div class="diff" role="img" aria-label="Diff: removed ntp server 192.0.2.11 and spanning-tree portfast default; added ntp server 192.0.2.12 and a commented spanning-tree portfast default">
+              <div class="minus"><span class="sign">-</span>ntp server 192.0.2.11</div>
+              <div class="minus"><span class="sign">-</span>spanning-tree portfast default</div>
+              <div class="plus"><span class="sign">+</span>ntp server 192.0.2.12</div>
+              <div class="plus"><span class="sign">+</span>! spanning-tree portfast default</div>
+            </div>
+            <div class="drift-foot"><span>+2 added / -2 removed lines across 1 device(s)</span><span>latest backup vs the one before it</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="reports">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">04 / Reports and alerts</p>
+          <h2>Three report formats, one verdict.</h2>
+        </div>
+        <p class="lede">Each audit can write a schema-versioned JSON file, a Markdown report and SARIF 2.1.0 for code scanning. With <code>--notify</code>, HIGH findings on a failing host go to Discord, Telegram or both.</p>
+      </div>
+
+      <article class="win win--gray reports-win" data-ui aria-label="Excerpts from the JSON, Markdown and SARIF outputs" style="margin-top:44px">
+        <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">reports/ — one audit, three files</span><span class="win-num">7</span></div>
+        <div class="win-body">
+          <div class="report-cols">
+            <div class="report-col">
+              <div class="report-col-head"><strong>JSON</strong><span>audit_20261218_185047.json</span></div>
+<pre class="code" tabindex="0" aria-label="JSON report excerpt">{
+  <span class="j-key">"schema_version"</span>: <span class="j-num">1</span>,
+  <span class="j-key">"mode"</span>: <span class="j-key">"offline audit"</span>,
+  <span class="j-key">"summary"</span>: {
+    <span class="j-key">"rules_passed"</span>: <span class="j-num">5</span>,
+    <span class="j-key">"rules_failed"</span>: <span class="j-num">5</span>,
+    <span class="j-key">"rules_skipped"</span>: <span class="j-num">2</span>,
+    <span class="j-key">"score"</span>: <span class="j-num">50</span>,
+    <span class="j-key">"exit_code"</span>: <span class="j-num">1</span>,
+    <span class="j-key">"high_findings"</span>: <span class="j-num">4</span>
+  },
+  <span class="j-key">"drift"</span>: { <span class="j-dim">...</span> },
+  <span class="j-key">"expired_waivers"</span>: []
+}</pre>
+              <p class="report-col-note">Findings, evidence, remediation, drift, waivers and the exit code.</p>
+            </div>
+            <div class="report-col">
+              <div class="report-col-head"><strong>Markdown</strong><span>audit_20261218_185047.md</span></div>
+<pre class="code" tabindex="0" aria-label="Markdown report excerpt"># Compliance audit — 2026-12-18T18:50:47
+
+**Result: FAIL** | mode `offline audit`
+| gate `--fail-on HIGH`
+
+## Summary
+
+| Metric | Value |
+|--------|-------|
+| Devices audited | 2 |
+| Compliant | 1 |
+| Rules | 5/10 passed |
+| Score | 50% |
+| Exit code | `1` |</pre>
+              <p class="report-col-note">Tables, fenced fixes, waived findings and expired-waiver warnings.</p>
+            </div>
+            <div class="report-col">
+              <div class="report-col-head"><strong>SARIF 2.1.0</strong><span>reports/audit.sarif</span></div>
+<pre class="code" tabindex="0" aria-label="SARIF report excerpt">{
+  <span class="j-key">"version"</span>: <span class="j-key">"2.1.0"</span>,
+  <span class="j-key">"tool"</span>: { <span class="j-key">"driver"</span>: {
+    <span class="j-key">"name"</span>: <span class="j-key">"sentinel-cfg"</span>,
+    <span class="j-key">"version"</span>: <span class="j-key">"1.0.0"</span>
+  }},
+  <span class="j-key">"results"</span>: [{
+    <span class="j-key">"ruleId"</span>: <span class="j-key">"CISCO-TELNET-01"</span>,
+    <span class="j-key">"level"</span>: <span class="j-key">"error"</span>,
+    <span class="j-key">"partialFingerprints"</span>: {
+      <span class="j-key">"sentinelCfg/v1"</span>: <span class="j-key">"2f0c34691aa8aece"</span>
+    }
+  }]
+}</pre>
+              <p class="report-col-note">Five results with stable fingerprints; waived findings carry an external accepted suppression.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="alert-wrap">
+        <article class="win win--blue alert-win" data-ui aria-label="Discord and Telegram alert payloads for the failing audit">
+          <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">notify — Discord + Telegram</span><span class="win-num">8</span></div>
+          <div class="win-body">
+            <div class="alert-cols">
+              <div class="alert-col">
+                <p class="alert-k">Discord webhook</p>
+                <p class="alert-lead">4 HIGH finding(s) across 1 device(s) · 1/2 clean · score 50%</p>
+                <div class="embed">
+                  <strong>core-rtr-01 — 4 HIGH finding(s)</strong><br>
+                  Verdict <strong>NON-COMPLIANT (4 high)</strong> · 0/5 rules passed · score 0% · 4 HIGH finding(s).
+                  <div class="embed-fields">
+                    <span>Telnet disabled (CISCO-TELNET-01)</span>
+                    <span>NTP server configured (CISCO-NTP-01)</span>
+                    <span>Enable secret set (CISCO-ENABLE-SECRET-01)</span>
+                    <span>SSH version 2 only (CISCO-SSH-V2-01)</span>
+                  </div>
+                  <div class="embed-foot">offline audit · 2026-12-18 18:50:47</div>
+                </div>
+              </div>
+              <div class="alert-col">
+                <p class="alert-k">Telegram bot</p>
+<pre class="tg" tabindex="0" aria-label="Telegram message payload">sentinel-cfg: <b>4 HIGH finding(s) across 1 device(s)</b>
+Score 50% | 5/10 rules passed | offline audit | 2026-12-18 18:50:47
+
+[core-rtr-01] 4 HIGH finding(s)
+- Telnet disabled (CISCO-TELNET-01): found in line vty 0 4
+  evidence: line vty 0 4 :: transport input telnet
+  fix: configure terminal; line vty 0 15; transport input ssh;
+  end; write memory
+- NTP server configured (CISCO-NTP-01): missing in top-level (expected ntp server &lt;ip&gt;)
+  fix: configure terminal; ntp server 192.0.2.10 prefer; ntp server 192.0.2.11; end; write memory
+- Enable secret set (CISCO-ENABLE-SECRET-01): missing in top-level (expected enable secret &lt;hash&gt;)
+  fix: manual (contains a placeholder)
+- SSH version 2 only (CISCO-SSH-V2-01): missing in top-level (expected ip ssh version 2)
+  fix: configure terminal; ip ssh version 2; end; write memory</pre>
+              </div>
+            </div>
+            <p class="alert-note">Alerts fire only when a device fails a HIGH rule. Delivery failures print alert: failed and never change the audit exit code. Webhook URLs and bot tokens are scrubbed from errors, and Discord mentions are disabled.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="remediation">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">05 / Safe remediation</p>
+          <h2>Fixes stay behind the allowlist.</h2>
+        </div>
+        <p class="lede">Remediation is default-deny. Each rule block is checked as a unit, and one unsafe or unknown command rejects the whole block before anything reaches a device.</p>
+      </div>
+
+      <div class="remed-grid">
+        <article class="win win--blue plan-win" data-ui aria-label="Dry-run remediation plan for core-rtr-01">
+          <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">fix plan — core-rtr-01</span><span class="win-num">9</span></div>
+          <div class="win-body">
+            <div class="plan-top">
+              <span class="cmd"><span class="dollar" style="color:var(--aqua);margin-right:6px">$</span>python -m src.main --live --fix --dry-run</span>
+              <span class="chip chip--fail">dry run</span>
+            </div>
+            <div class="plan-list">
+              <div class="plan-row plan-ready">
+                <span class="plan-state">READY</span>
+                <div><span class="plan-id">CISCO-TELNET-01</span><span class="plan-cmds">line vty 0 15
+transport input ssh</span></div>
+              </div>
+              <div class="plan-row plan-ready">
+                <span class="plan-state">READY</span>
+                <div><span class="plan-id">CISCO-NTP-01</span><span class="plan-cmds">ntp server 192.0.2.10 prefer
+ntp server 192.0.2.11</span></div>
+              </div>
+              <div class="plan-row plan-manual">
+                <span class="plan-state">MANUAL</span>
+                <div><span class="plan-id">CISCO-ENABLE-SECRET-01</span><span class="plan-cmds">enable secret 9 &lt;TYPE9_HASH&gt;
+no enable password</span><span class="plan-reason">needs a value: enable secret 9 &lt;TYPE9_HASH&gt;</span></div>
+              </div>
+              <div class="plan-row plan-ready">
+                <span class="plan-state">READY</span>
+                <div><span class="plan-id">CISCO-SSH-V2-01</span><span class="plan-cmds">ip ssh version 2</span></div>
+              </div>
+              <div class="plan-row plan-ready">
+                <span class="plan-state">READY</span>
+                <div><span class="plan-id">CISCO-PWD-ENCRYPT-01</span><span class="plan-cmds">service password-encryption</span></div>
+              </div>
+            </div>
+            <div class="plan-foot"><span><strong>6 commands READY</strong> · 1 block MANUAL (2 commands)</span><span>dry run — nothing was pushed; the commands are listed below</span></div>
+          </div>
+        </article>
+
+        <div class="guard">
+          <p class="guard-cmd"><b>dry run</b><span>no writes · no backups · the fix engine opens no connection</span></p>
+          <div class="guard-item">
+            <span class="ico ico--yellow" aria-hidden="true"><svg class="px"><use href="#i-lock"/></svg></span>
+            <div>
+              <h3>Placeholders wait for a human</h3>
+              <p><code>enable secret 9 &lt;TYPE9_HASH&gt;</code> carries no real value, so the block is marked MANUAL and never pushed.</p>
+            </div>
+          </div>
+          <div class="guard-item">
+            <span class="ico" aria-hidden="true"><svg class="px"><use href="#i-shield"/></svg></span>
+            <div>
+              <h3>Every command needs a place on the list</h3>
+              <p>Commands must match the fixed allowlist for IOS/IOS-XE, IOS-XR or Arista EOS. <code>reload</code>, <code>erase</code>, <code>no username</code> and <code>shutdown</code> are refused on every platform.</p>
+            </div>
+          </div>
+          <div class="guard-item">
+            <span class="ico" aria-hidden="true"><svg class="px"><use href="#i-check"/></svg></span>
+            <div>
+              <h3>Backup, verify, run the audit again</h3>
+              <p>A real fix writes a pre-change backup, reads the config back and re-runs the audit so reports show the post-fix state.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="quickstart" style="border-bottom:1px solid var(--line)">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <p class="kicker">06 / Quick start</p>
+          <h2>Run the offline audit in four commands.</h2>
+        </div>
+        <p class="lede">Python 3.10 or newer is the only requirement. The bundled samples need no device, credentials or network access, and the first run exits 1 because <code>core-rtr-01</code> fails the gate.</p>
+      </div>
+
+      <div class="quick-grid">
+        <article class="win win--blue quick-win" data-ui aria-label="Quick start commands for the offline demo">
+          <div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-title">terminal — offline demo</span><span class="win-num">10</span></div>
+          <div class="win-body">
+            <div class="cmd-list">
+              <div class="cmd-row">
+                <span class="cmd-n" aria-hidden="true">1</span>
+                <code class="cmd-code">git clone https://github.com/Jpiecks/sentinel-cfg.git</code>
+                <button class="copy-btn" type="button" data-copy="git clone https://github.com/Jpiecks/sentinel-cfg.git" aria-label="Copy git clone command"><svg class="px" aria-hidden="true"><use href="#i-file"/></svg><span>Copy</span></button>
+              </div>
+              <div class="cmd-row">
+                <span class="cmd-n" aria-hidden="true">2</span>
+                <code class="cmd-code">cd sentinel-cfg</code>
+                <button class="copy-btn" type="button" data-copy="cd sentinel-cfg" aria-label="Copy change directory command"><svg class="px" aria-hidden="true"><use href="#i-file"/></svg><span>Copy</span></button>
+              </div>
+              <div class="cmd-row">
+                <span class="cmd-n" aria-hidden="true">3</span>
+                <code class="cmd-code">pip install -r requirements.txt</code>
+                <button class="copy-btn" type="button" data-copy="pip install -r requirements.txt" aria-label="Copy pip install command"><svg class="px" aria-hidden="true"><use href="#i-file"/></svg><span>Copy</span></button>
+              </div>
+              <div class="cmd-row">
+                <span class="cmd-n" aria-hidden="true">4</span>
+                <code class="cmd-code">python -m src.main --offline samples/</code>
+                <button class="copy-btn" type="button" data-copy="python -m src.main --offline samples/" aria-label="Copy offline audit command"><svg class="px" aria-hidden="true"><use href="#i-term"/></svg><span>Copy</span></button>
+              </div>
+            </div>
+            <p class="quick-out"><b>--quiet:</b> 1/2 compliant · 5/10 rules passed (2 skipped) · 50%<span class="quick-exit">exit 1</span></p>
+          </div>
+        </article>
+
+        <div class="start">
+          <p class="start-note">Add <code>--report --sarif reports/audit.sarif</code> to the last command to write JSON, Markdown and SARIF in one run. The bundled samples keep exiting 1 until <code>core-rtr-01</code> is fixed or waived.</p>
+          <ul class="link-list">
+            <li><a href="https://github.com/Jpiecks/sentinel-cfg" target="_blank" rel="noopener"><span><span class="link-name">GitHub repository</span><span class="meta">source code and issues</span></span><span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a></li>
+            <li><a href="https://github.com/Jpiecks/sentinel-cfg#readme" target="_blank" rel="noopener"><span><span class="link-name">README</span><span class="meta">CLI flags, rules and live lab setup</span></span><span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a></li>
+            <li><a href="https://github.com/Jpiecks/sentinel-cfg/releases/tag/v1.0.0" target="_blank" rel="noopener"><span><span class="link-name">Release v1.0.0</span><span class="meta">first tagged release</span></span><span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a></li>
+            <li><a href="https://github.com/Jpiecks/sentinel-cfg/actions/workflows/ci.yml" target="_blank" rel="noopener"><span><span class="link-name">CI workflow</span><span class="meta">lint, tests and offline gate</span></span><span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a></li>
+            <li><a href="https://github.com/Jpiecks/sentinel-cfg/blob/main/LICENSE" target="_blank" rel="noopener"><span><span class="link-name">MIT license</span><span class="meta">use, modify, distribute</span></span><span class="arr" aria-hidden="true">↗</span><span class="sr-only"> (opens in new tab)</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a class="brand" href="#top" aria-label="sentinel-cfg, back to top">
+      <svg class="brand-mark" viewBox="0 0 12 11" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><g fill="currentColor"><rect x="0" y="0" width="2" height="1"/><rect x="10" y="0" width="2" height="1"/><rect x="0" y="1" width="3" height="1"/><rect x="9" y="1" width="3" height="1"/><rect x="0" y="2" width="4" height="1"/><rect x="8" y="2" width="4" height="1"/><rect x="0" y="3" width="2" height="1"/><rect x="3" y="3" width="2" height="1"/><rect x="7" y="3" width="2" height="1"/><rect x="10" y="3" width="2" height="1"/><rect x="0" y="4" width="2" height="1"/><rect x="4" y="4" width="4" height="1"/><rect x="10" y="4" width="2" height="1"/><rect x="0" y="5" width="2" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="10" y="5" width="2" height="1"/><rect x="0" y="6" width="2" height="1"/><rect x="4" y="6" width="4" height="1"/><rect x="10" y="6" width="2" height="1"/><rect x="0" y="7" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="7" y="7" width="2" height="1"/><rect x="10" y="7" width="2" height="1"/><rect x="0" y="8" width="4" height="1"/><rect x="8" y="8" width="4" height="1"/><rect x="0" y="9" width="3" height="1"/><rect x="9" y="9" width="3" height="1"/><rect x="0" y="10" width="2" height="1"/><rect x="10" y="10" width="2" height="1"/></g></svg>
+      <span>sentinel-cfg</span>
+    </a>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#audit">Audit</a>
+      <a href="#rules">Rules</a>
+      <a href="#waivers">Waivers</a>
+      <a href="#reports">Reports</a>
+      <a href="#remediation">Remediation</a>
+      <a href="https://github.com/Jpiecks/sentinel-cfg" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in new tab)</span> ↗</a>
+    </nav>
+    <p class="footer-legal">© 2026 sentinel-cfg · MIT License · Python 3.10+ · Netmiko</p>
+  </div>
+</footer>
+
+<div class="sr-only" role="status" aria-live="polite" id="status"></div>
+
+<svg class="px-sprite" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-term" viewBox="0 0 12 10"><g fill="currentColor"><rect x="2" y="1" width="2" height="1"/><rect x="3" y="2" width="2" height="1"/><rect x="4" y="3" width="2" height="1"/><rect x="3" y="4" width="2" height="1"/><rect x="2" y="5" width="2" height="1"/><rect x="6" y="7" width="5" height="1"/><rect x="6" y="8" width="5" height="1"/></g></symbol>
+  <symbol id="i-file" viewBox="0 0 12 10"><g fill="currentColor"><rect x="2" y="1" width="8" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="5" y="3" width="2" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="5" y="4" width="2" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="5" y="6" width="3" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="2" y="8" width="8" height="1"/></g></symbol>
+  <symbol id="i-shield" viewBox="0 0 12 12"><g fill="currentColor"><rect x="1" y="1" width="10" height="1"/><rect x="1" y="2" width="10" height="1"/><rect x="1" y="3" width="2" height="1"/><rect x="9" y="3" width="2" height="1"/><rect x="1" y="4" width="2" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="1" y="5" width="2" height="1"/><rect x="9" y="5" width="2" height="1"/><rect x="2" y="6" width="2" height="1"/><rect x="8" y="6" width="2" height="1"/><rect x="2" y="7" width="2" height="1"/><rect x="8" y="7" width="2" height="1"/><rect x="3" y="8" width="2" height="1"/><rect x="7" y="8" width="2" height="1"/><rect x="4" y="9" width="4" height="1"/><rect x="5" y="10" width="3" height="1"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 12 12"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="3" y="4" width="6" height="1"/><rect x="2" y="5" width="8" height="1"/><rect x="2" y="6" width="8" height="1"/><rect x="1" y="7" width="10" height="1"/><rect x="4" y="9" width="4" height="1"/></g></symbol>
+  <symbol id="i-lock" viewBox="0 0 12 12"><g fill="currentColor"><rect x="4" y="1" width="4" height="1"/><rect x="3" y="2" width="2" height="1"/><rect x="7" y="2" width="2" height="1"/><rect x="3" y="3" width="2" height="1"/><rect x="7" y="3" width="2" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="2" y="5" width="8" height="1"/><rect x="2" y="6" width="3" height="1"/><rect x="7" y="6" width="3" height="1"/><rect x="2" y="7" width="3" height="1"/><rect x="7" y="7" width="3" height="1"/><rect x="2" y="8" width="8" height="1"/><rect x="2" y="9" width="8" height="1"/></g></symbol>
+  <symbol id="i-branch" viewBox="0 0 12 12"><g fill="currentColor"><rect x="2" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="8" y="2" width="2" height="1"/><rect x="2" y="3" width="2" height="1"/><rect x="8" y="3" width="2" height="1"/><rect x="2" y="4" width="2" height="1"/><rect x="8" y="4" width="2" height="1"/><rect x="2" y="5" width="7" height="1"/><rect x="2" y="6" width="2" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="2" y="7" width="2" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="2" y="8" width="2" height="1"/><rect x="8" y="8" width="2" height="1"/><rect x="2" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 12 10"><g fill="currentColor"><rect x="10" y="1" width="2" height="1"/><rect x="9" y="2" width="2" height="1"/><rect x="8" y="3" width="2" height="1"/><rect x="1" y="4" width="2" height="1"/><rect x="7" y="4" width="2" height="1"/><rect x="2" y="5" width="2" height="1"/><rect x="6" y="5" width="2" height="1"/><rect x="3" y="6" width="4" height="1"/><rect x="4" y="7" width="2" height="1"/></g></symbol>
+</defs></svg>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Mobile navigation
+  var toggle = document.querySelector('.nav-toggle');
+  var menu = document.getElementById('mobile-nav');
+  if (toggle && menu) {
+    var setMenu = function (open) {
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) { menu.removeAttribute('hidden'); } else { menu.setAttribute('hidden', ''); }
+    };
+    toggle.addEventListener('click', function () {
+      setMenu(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+    menu.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        toggle.focus();
       }
+    });
+  }
 
-      /* ---------- terminal replay ---------- */
-      var body = document.getElementById("termBody");
-      var replay = document.getElementById("replayBtn");
-      var report = document.getElementById("termReport");
-      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var token = 0;
-
-      if (body && replay) {
-        var original = Array.prototype.slice.call(body.children);
-        var sleep = function (ms) {
-          return new Promise(function (resolve) { setTimeout(resolve, ms); });
-        };
-
-        var showFinal = function () {
-          body.innerHTML = "";
-          original.forEach(function (line) { body.appendChild(line.cloneNode(true)); });
-          if (report) report.classList.remove("is-hidden");
-        };
-
-        var animate = async function () {
-          var my = ++token;
-          if (reduced) { showFinal(); return; }
-          if (report) report.classList.add("is-hidden");
-          body.innerHTML = "";
-
-          var firstLine = document.createElement("span");
-          firstLine.className = "ln";
-          var prompt = document.createElement("span");
-          prompt.className = "c-prompt";
-          prompt.textContent = "$";
-          var cmd = document.createElement("span");
-          cmd.className = "c-cmd";
-          firstLine.appendChild(prompt);
-          firstLine.appendChild(document.createTextNode(" "));
-          firstLine.appendChild(cmd);
-          body.appendChild(firstLine);
-
-          var cursorLine = document.createElement("span");
-          cursorLine.className = "ln";
-          var cursor = document.createElement("span");
-          cursor.className = "term-cursor";
-          cursorLine.appendChild(cursor);
-          body.appendChild(cursorLine);
-
-          var command = "python -m src.main --offline samples/";
-          await sleep(260);
-          for (var c = 0; c < command.length; c++) {
-            if (my !== token) return;
-            cmd.textContent += command.charAt(c);
-            await sleep(command.charAt(c) === " " ? 46 : 20 + (c % 4) * 5);
-          }
-          await sleep(260);
-          if (my !== token) return;
-
-          var lines = original.slice(1);
-          for (var i = 0; i < lines.length; i++) {
-            if (my !== token) return;
-            body.insertBefore(lines[i].cloneNode(true), cursorLine);
-            var text = lines[i].textContent || "";
-            var pause = text.indexOf("└") !== -1 ? 150 : (text.indexOf("┌") !== -1 ? 105 : 52);
-            await sleep(pause);
-          }
-          if (my !== token) return;
-          await sleep(140);
-          if (report) report.classList.remove("is-hidden");
-          cursorLine.remove();
-        };
-
-        replay.addEventListener("click", animate);
-        if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", function () { animate(); });
-        } else {
-          animate();
-        }
-      }
-
-      /* ---------- copy buttons ---------- */
-      var copyButtons = document.querySelectorAll(".copy-btn");
-      copyButtons.forEach(function (button) {
-        button.addEventListener("click", function () {
-          var target = document.getElementById(button.getAttribute("data-copy"));
-          if (!target) return;
-          var text = target.textContent.trim();
-          var done = function () {
-            button.classList.add("copied");
-            var label = button.querySelector(".copy-label");
-            var previous = label ? label.textContent : "";
-            if (label) label.textContent = "Copied";
-            window.setTimeout(function () {
-              button.classList.remove("copied");
-              if (label) label.textContent = previous || "Copy";
-            }, 1600);
-          };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
-          } else {
-            fallback(text, done);
-          }
-        });
+  // Pause / play motion
+  var motionBtn = document.querySelector('[data-motion-toggle]');
+  if (motionBtn) {
+    if (reduce && reduce.matches) {
+      motionBtn.hidden = true;
+    } else {
+      motionBtn.addEventListener('click', function () {
+        var paused = root.classList.toggle('motion-paused');
+        motionBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        motionBtn.textContent = paused ? 'Play motion' : 'Pause motion';
       });
-
-      function fallback(text, done) {
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.opacity = "0";
-        document.body.appendChild(area);
-        area.select();
-        try { document.execCommand("copy"); done(); } catch (err) { /* no-op */ }
-        area.remove();
+      if (reduce && reduce.addEventListener) {
+        reduce.addEventListener('change', function (event) {
+          motionBtn.hidden = event.matches;
+          if (event.matches) {
+            root.classList.remove('motion-paused');
+            motionBtn.setAttribute('aria-pressed', 'false');
+            motionBtn.textContent = 'Pause motion';
+          }
+        });
       }
-    })();
-  </script>
+    }
+  }
+
+  // Copy buttons
+  var status = document.getElementById('status');
+  var copyText = function (text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand('copy') ? resolve() : reject(new Error('copy failed')); }
+      catch (err) { reject(err); }
+      finally { document.body.removeChild(area); }
+    });
+  };
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    var label = button.querySelector('span');
+    var timer = 0;
+    button.addEventListener('click', function () {
+      var text = button.getAttribute('data-copy') || '';
+      copyText(text).then(function () {
+        button.setAttribute('data-copied', 'true');
+        if (label) label.textContent = 'Copied';
+        if (status) status.textContent = 'Command copied: ' + text;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          button.removeAttribute('data-copied');
+          if (label) label.textContent = 'Copy';
+        }, 1800);
+      }).catch(function () {
+        if (status) status.textContent = 'Copy failed. Select the command and copy it manually.';
+      });
+    });
+  });
+})();
+</script>
 </body>
 </html>
