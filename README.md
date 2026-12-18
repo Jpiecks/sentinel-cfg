@@ -3,6 +3,8 @@
 [![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![CI](https://github.com/Jpiecks/sentinel-cfg/actions/workflows/ci.yml/badge.svg)](https://github.com/Jpiecks/sentinel-cfg/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Showcase](https://img.shields.io/badge/showcase-live-46e3a4)](https://jpiecks.github.io/sentinel-cfg/)
+[![Release](https://img.shields.io/github/v/release/Jpiecks/sentinel-cfg?color=46e3a4)](https://github.com/Jpiecks/sentinel-cfg/releases/tag/v1.0.0)
 
 **Compliance-as-code for network device configurations: audit, diff, alert, and safely remediate.**
 
@@ -11,6 +13,19 @@ Cisco IOS / IOS-XE / IOS-XR and Arista EOS running-configs. It works fully offli
 saved configs, or connects over SSH with Netmiko to collect, back up, audit, detect drift,
 alert, and optionally push allowlisted fixes. Pipelines get clear exit codes; humans get
 Rich tables plus JSON, Markdown, and SARIF reports.
+
+<p align="center">
+  <a href="https://jpiecks.github.io/sentinel-cfg/">
+    <img src="docs/demo.svg" alt="Animated terminal demo: sentinel-cfg audits access-sw-01 (compliant) and core-rtr-01 (non-compliant), fails the gate with exit code 1, and writes JSON, Markdown and SARIF reports" width="880">
+  </a>
+</p>
+<p align="center">
+  <a href="https://jpiecks.github.io/sentinel-cfg/"><b>Live showcase →</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Jpiecks/sentinel-cfg/releases/tag/v1.0.0">Release v1.0.0</a>
+  &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a>
+</p>
 
 ---
 
